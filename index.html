@@ -3782,3 +3782,107 @@ reactPadEl.addEventListener("click", async () => {
 });
 
 renderTttBoard();
+const tttGridEl = document.getElementById("rtkTttGrid");
+const tttStatusEl = document.getElementById("rtkTttStatus");
+const reactPadEl = document.getElementById("rtkReactPad");
+const reactResultEl = document.getElementById("rtkReactResult");
+
+let tttBoard = Array(9).fill("");
+let tttTurn = "X";
+let reactReadyTime = 0;
+let reactTimer = null;
+
+function checkTttWinner(b) {
+  const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  for (const [a, c, d] of lines) {
+    if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
+  }
+  return b.includes("") ? null : "DRAW";
+}
+
+function renderTttBoard() {
+  if (!tttGridEl || !tttStatusEl) return;
+  const win = checkTttWinner(tttBoard);
+  if (win === "DRAW") tttStatusEl.textContent = "Ничья!";
+  else if (win) tttStatusEl.textContent = `Победил: ${win}`;
+  else tttStatusEl.textContent = `Сейчас ходит: ${tttTurn}`;
+
+  tttGridEl.innerHTML = tttBoard.map((cell, idx) => `
+    <button type="button" data-cell="${idx}"
+      style="width:56px;height:56px;border-radius:12px;border:1px solid #334155;background:#111827;color:${cell === 'X' ? '#38bdf8' : '#34d399'};font-size:22px;font-weight:900;cursor:pointer;">
+      ${cell}
+    </button>
+  `).join("");
+
+  tttGridEl.querySelectorAll("button[data-cell]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const i = Number(btn.dataset.cell);
+      if (tttBoard[i] || checkTttWinner(tttBoard)) return;
+      tttBoard[i] = tttTurn;
+      tttTurn = tttTurn === "X" ? "O" : "X";
+      renderTttBoard();
+      if (currentUser && rouletteChatId) {
+        await setDoc(doc(db, "chats", rouletteChatId), {
+          rouletteGame: { board: tttBoard, turn: tttTurn, updatedBy: currentUser.uid }
+        }, { merge: true }).catch(() => {});
+      }
+    });
+  });
+}
+
+document.getElementById("rtkTttResetBtn")?.addEventListener("click", async () => {
+  tttBoard = Array(9).fill("");
+  tttTurn = "X";
+  renderTttBoard();
+  if (currentUser && rouletteChatId) {
+    await setDoc(doc(db, "chats", rouletteChatId), {
+      rouletteGame: { board: tttBoard, turn: "X", updatedBy: currentUser.uid }
+    }, { merge: true }).catch(() => {});
+  }
+});
+
+document.getElementById("rtkGameModeTttBtn")?.addEventListener("click", () => {
+  document.getElementById("rtkTttBox").style.display = "flex";
+  document.getElementById("rtkReactBox").style.display = "none";
+});
+
+document.getElementById("rtkGameModeReactBtn")?.addEventListener("click", () => {
+  document.getElementById("rtkTttBox").style.display = "none";
+  document.getElementById("rtkReactBox").style.display = "flex";
+});
+
+document.getElementById("rtkReactStartBtn")?.addEventListener("click", () => {
+  clearTimeout(reactTimer);
+  reactReadyTime = 0;
+  reactPadEl.style.background = "#991b1b";
+  reactPadEl.textContent = "Ждите зелёный...";
+  const delay = 1500 + Math.random() * 2500;
+  reactTimer = setTimeout(() => {
+    reactReadyTime = performance.now();
+    reactPadEl.style.background = "#16a34a";
+    reactPadEl.textContent = "ЖМИ СЕЙЧАС!";
+  }, delay);
+});
+
+reactPadEl?.addEventListener("click", async () => {
+  if (!reactReadyTime) {
+    clearTimeout(reactTimer);
+    reactPadEl.style.background = "#1e293b";
+    reactPadEl.textContent = "Фальстарт! Нажмите Старт";
+    return;
+  }
+  const ms = Math.round(performance.now() - reactReadyTime);
+  reactReadyTime = 0;
+  reactPadEl.style.background = "#1e293b";
+  reactPadEl.textContent = `Ваш результат: ${ms} мс`;
+  reactResultEl.textContent = `Вы нажали за ${ms} мс!`;
+  if (currentUser && rouletteChatId) {
+    await addDoc(collection(db, "chats", rouletteChatId, "messages"), {
+      senderId: currentUser.uid,
+      text: `⚡ Мой результат в дуэли на реакцию: ${ms} мс`,
+      createdAt: serverTimestamp()
+    }).catch(() => {});
+  }
+});
+
+renderTttBoard();
