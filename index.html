@@ -208,7 +208,7 @@ header{position:sticky;top:0;z-index:40;height:60px;display:flex;align-items:cen
   </div>
   <div id="app" style="display:none;flex:1;min-height:0;flex-direction:column">
     <div class="bar">
-      <button id="exitBtn" class="btn">← На сайт</button>
+      <button id="exitBtn" class="btn">←</button>
       <button id="myTop" class="ring" style="border:none;cursor:pointer"><img id="myAva" class="av" width="32" height="32" src="" alt="" /></button>
       <div class="grow"></div>
       <button id="tabChats" class="btn pri">Чат</button>
@@ -257,6 +257,7 @@ header{position:sticky;top:0;z-index:40;height:60px;display:flex;align-items:cen
           <div class="muted">Возраст собеседника</div>
           <div class="row"><input id="rFrom" class="inp" type="number" min="14" max="99" value="14" /><span>—</span><input id="rTo" class="inp" type="number" min="14" max="99" value="99" /></div>
           <button id="rFind" class="btn" style="background:linear-gradient(90deg,#ff7a00,#22c55e);color:#09090b;border:none;padding:13px;font-size:14px">Найти собеседника</button>
+          <button id="rGames" class="btn" style="padding:13px;font-size:14px">🎮 Игры: крестики-нолики и UNO</button>
         </div>
         <div id="rSearch" class="muted" style="display:none;text-align:center;padding:20px">Ищем собеседника…<br /><br /><button id="rCancel" class="btn">Отмена</button> <button id="rBotBtn" class="btn">🤖 Играть с ботом</button></div>
         <div id="rRoom" style="display:none;flex-direction:column;gap:10px">
@@ -858,6 +859,7 @@ function rJoin(id) {
     if (!rBot) renderGame(d.game);
   });
 }
+$("rGames").onclick = () => setTab("games");
 $("rBotBtn").onclick = async () => { await rLeave(false); rView("setup"); setTab("games"); };
 $("rCancel").onclick = async () => { await rLeave(false); rView("setup"); };
 $("rStop").onclick = async () => { await rLeave(); rView("setup"); };
