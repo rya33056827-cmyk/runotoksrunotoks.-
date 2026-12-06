@@ -213,6 +213,7 @@ header{position:sticky;top:0;z-index:40;height:60px;display:flex;align-items:cen
       <div class="grow"></div>
       <button id="tabChats" class="btn pri">Чат</button>
       <button id="tabRoul" class="btn">🎲 Рулетка</button>
+      <button id="tabGames" class="btn">🎮 Игры</button>
     </div>
     <div id="chatsView">
       <div id="side">
@@ -238,6 +239,14 @@ header{position:sticky;top:0;z-index:40;height:60px;display:flex;align-items:cen
         </div>
       </div>
     </div>
+    <div id="gamesView" style="display:none;flex:1;overflow-y:auto;padding:16px">
+      <div class="card" style="max-width:540px;margin:0 auto;display:flex;flex-direction:column;gap:12px">
+        <b class="g" style="font-size:18px">🎮 Игры с ботом</b>
+        <div class="muted">Играйте, когда никого нет в сети.</div>
+        <div class="row"><button id="bTtt" class="btn grow">❌⭕ Крестики-нолики</button><button id="bUno" class="btn grow">🃏 UNO</button></div>
+        <div id="bGame"></div>
+      </div>
+    </div>
     <div id="roulView" style="display:none;flex:1;overflow-y:auto;padding:16px">
       <div class="card" style="max-width:540px;margin:0 auto;display:flex;flex-direction:column;gap:12px">
         <b class="g" style="font-size:18px">🎲 Рулетка</b>
@@ -249,7 +258,7 @@ header{position:sticky;top:0;z-index:40;height:60px;display:flex;align-items:cen
           <div class="row"><input id="rFrom" class="inp" type="number" min="14" max="99" value="14" /><span>—</span><input id="rTo" class="inp" type="number" min="14" max="99" value="99" /></div>
           <button id="rFind" class="btn" style="background:linear-gradient(90deg,#ff7a00,#22c55e);color:#09090b;border:none;padding:13px;font-size:14px">Найти собеседника</button>
         </div>
-        <div id="rSearch" class="muted" style="display:none;text-align:center;padding:20px">Ищем собеседника…<br /><br /><button id="rCancel" class="btn">Отмена</button></div>
+        <div id="rSearch" class="muted" style="display:none;text-align:center;padding:20px">Ищем собеседника…<br /><br /><button id="rCancel" class="btn">Отмена</button> <button id="rBotBtn" class="btn">🤖 Играть с ботом</button></div>
         <div id="rRoom" style="display:none;flex-direction:column;gap:10px">
           <div id="rPeer" class="li" style="cursor:default"></div>
           <div class="row"><button id="rTtt" class="btn grow">❌⭕ Крестики-нолики</button><button id="rUno" class="btn grow">🃏 UNO</button></div>
@@ -261,6 +270,20 @@ header{position:sticky;top:0;z-index:40;height:60px;display:flex;align-items:cen
       </div>
     </div>
   </div>
+</div>
+
+<!-- Пост на весь экран -->
+<div id="pview" class="ov" style="z-index:215;background:#000">
+  <div class="bar" style="background:#000"><button id="pvClose" class="btn">←</button><div id="pvAuthor" class="grow row" style="cursor:pointer"></div></div>
+  <div style="flex:1;overflow-y:auto">
+    <div id="pvMedia" style="background:#000;display:flex;justify-content:center"></div>
+    <div id="pvBody" style="padding:12px;display:flex;flex-direction:column;gap:10px"></div>
+  </div>
+</div>
+<div id="pshare" class="ov" style="z-index:230">
+  <div class="bar"><button id="shClose" class="btn">←</button><b class="grow">Отправить</b></div>
+  <div id="shPrev" class="muted" style="padding:12px"></div>
+  <div id="shList" style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
 </div>
 
 <!-- Корзина -->
@@ -347,9 +370,9 @@ function renderFeed() {
         <div class="row">${canFollow ? `<button class="btn ${following.has(p.authorUid) ? "" : "pri"}" data-a="follow" data-id="${p.authorUid}">${following.has(p.authorUid) ? "Вы подписаны" : "+ Подписаться"}</button>` : ""}
         ${canDel ? `<button class="btn" data-a="pmenu" data-id="${p.id}">⋮</button><div class="menu" id="pm_${p.id}"><button class="btn red" data-a="delpost" data-id="${p.id}">🗑 Удалить пост</button></div>` : ""}</div>
       </div>
-      ${p.caption ? `<div style="font-size:14px">${esc(p.caption)}</div>` : ""}${media}
-      <div class="row" style="justify-content:space-between"><button class="btn ${liked ? "red" : ""}" data-a="like" data-id="${p.id}">${liked ? "❤️" : "🤍"} ${likes.length}</button><span class="muted">💬 ${cm.length}</span></div>
-      ${cm.map((c) => `<div class="cmt"><b data-a="prof" data-id="${c.authorUid || ""}" style="color:#93c5fd;cursor:pointer">${esc(c.authorName)}</b> <span class="muted">${esc(c.createdAtLabel || "")}</span><div>${esc(c.text)}</div></div>`).join("")}
+      ${p.caption ? `<div style="font-size:14px">${esc(p.caption)}</div>` : ""}${media ? `<div data-a="post" data-id="${p.id}" style="cursor:pointer">${media}</div>` : ""}
+      ${actRow(p)}
+      ${cm.slice(-2).map((c) => `<div class="cmt"><b data-a="prof" data-id="${c.authorUid || ""}" style="color:#93c5fd;cursor:pointer">${esc(c.authorName)}</b> <span class="muted">${esc(c.createdAtLabel || "")}</span><div>${esc(c.text)}</div></div>`).join("")}
       <form data-cf="${p.id}" class="row"><input class="inp" placeholder="Комментарий..." /><button class="btn pri">➤</button></form>
     </article>`;
   }).join("") : `<div class="empty">Лента пуста. Нажмите «+», чтобы опубликовать первый пост.</div>`;
@@ -366,7 +389,7 @@ const A = {
   like: async (id) => {
     if (needAuth()) return; const p = posts.find((x) => x.id === id); if (!p) return;
     const l = p.likes || []; p.likes = l.includes(me.uid) ? l.filter((x) => x !== me.uid) : [...l, me.uid];
-    savePosts(); renderFeed(); if (p.fid) updateDoc(doc(db, "posts", p.fid), { likes: p.likes }).catch(() => {});
+    savePosts(); refresh(); if (p.fid) updateDoc(doc(db, "posts", p.fid), { likes: p.likes }).catch(() => {});
   },
   story: (id) => openStory(id),
   cat: (id) => { cat = id; renderShop(); },
@@ -389,7 +412,7 @@ document.addEventListener("submit", async (e) => {
   e.preventDefault(); if (needAuth()) return;
   const inp = f.querySelector("input"), txt = inp.value.trim(), p = posts.find((x) => x.id === f.dataset.cf); if (!txt || !p) return;
   p.comments = [...(p.comments || []), { id: "c" + Date.now(), authorUid: me.uid, authorName: prof?.name || "Пользователь", text: txt, createdAtLabel: new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) }];
-  savePosts(); renderFeed(); if (p.fid) updateDoc(doc(db, "posts", p.fid), { comments: p.comments }).catch(() => {});
+  savePosts(); refresh(); if (p.fid) updateDoc(doc(db, "posts", p.fid), { comments: p.comments }).catch(() => {});
 });
 
 function subscribeFeed() {
@@ -495,6 +518,52 @@ function renderCart() {
 $("cartBtn").onclick = () => { renderCart(); show("cart"); }; $("cartClose").onclick = () => show("cart", false);
 $("checkout").onclick = () => { if (!cart.length) return; cart = []; ls.set("rtk_cart", cart); renderCart(); show("cart", false); alert("Заказ оформлен!"); };
 
+/* ---------- Пост на весь экран: просмотры, лайки, сохранённые, репост, отправка, комментарии ---------- */
+let viewId = null;
+const savedIds = () => ls.get("rtk_saved", []);
+const refresh = () => { renderFeed(); if (viewId) renderPost(); };
+function actRow(p) {
+  const likes = p.likes || [], liked = me && likes.includes(me.uid), sv = savedIds().includes(p.id);
+  return `<div class="row" style="justify-content:space-between"><div class="row" style="gap:6px"><button class="btn ${liked ? "red" : ""}" data-a="like" data-id="${p.id}">${liked ? "❤️" : "🤍"} ${likes.length}</button><button class="btn" data-a="post" data-id="${p.id}">💬 ${(p.comments || []).length}</button><button class="btn" data-a="repost" data-id="${p.id}">🔁 ${p.reposts || 0}</button><button class="btn" data-a="send" data-id="${p.id}">📤</button></div><div class="row" style="gap:6px"><span class="muted">👁 ${(p.views || []).length}</span><button class="btn ${sv ? "pri" : ""}" data-a="save" data-id="${p.id}">🔖</button></div></div>`;
+}
+const gridHtml = (l) => l.map((p) => `<div data-a="post" data-id="${p.id}" style="cursor:pointer">${p.mediaType === "video" ? `<video src="${p.mediaData}" style="width:100%;aspect-ratio:1;object-fit:cover"></video>` : `<img src="${p.mediaData}" style="width:100%;aspect-ratio:1;object-fit:cover" alt="" />`}</div>`).join("") || `<div class="empty" style="grid-column:1/-1">Пока пусто</div>`;
+function openPost(id) {
+  const p = posts.find((x) => x.id === id); if (!p) return; viewId = id;
+  let v = me?.uid || ls.get("rtk_gid", ""); if (!v) { v = "g" + Math.random().toString(36).slice(2, 8); ls.set("rtk_gid", v); }
+  p.views = p.views || []; if (!p.views.includes(v)) { p.views.push(v); savePosts(); if (p.fid) updateDoc(doc(db, "posts", p.fid), { views: p.views }).catch(() => {}); }
+  $("pvMedia").innerHTML = ""; renderPost(); show("pview");
+}
+function renderPost() {
+  const p = posts.find((x) => x.id === viewId); if (!p) { show("pview", false); return; }
+  $("pvAuthor").innerHTML = `<b class="g">${esc(p.author || "Автор")}</b><span class="muted">${esc(p.createdAtLabel || "")}</span>`; $("pvAuthor").onclick = () => p.authorUid && openProfile(p.authorUid);
+  if (!$("pvMedia").innerHTML) $("pvMedia").innerHTML = p.mediaType === "video" ? `<video src="${p.mediaData}" controls autoplay playsinline style="width:100%;max-height:72vh"></video>` : p.mediaData ? `<img src="${p.mediaData}" style="width:100%;max-height:72vh;object-fit:contain" alt="" />` : "";
+  $("pvBody").innerHTML = actRow(p) + (p.caption ? `<div><b>${esc(p.author)}</b> ${esc(p.caption)}</div>` : "")
+    + (p.comments || []).map((c) => `<div class="cmt"><b data-a="prof" data-id="${c.authorUid || ""}" style="color:#93c5fd;cursor:pointer">${esc(c.authorName)}</b> <span class="muted">${esc(c.createdAtLabel || "")}</span><div>${esc(c.text)}</div></div>`).join("")
+    + `<form data-cf="${p.id}" class="row"><input class="inp" placeholder="Добавьте комментарий..." /><button class="btn pri">➤</button></form>`;
+}
+$("pvClose").onclick = () => { viewId = null; $("pvMedia").innerHTML = ""; show("pview", false); };
+A.post = (id) => openPost(id);
+A.save = (id) => { const s = savedIds(); ls.set("rtk_saved", s.includes(id) ? s.filter((x) => x !== id) : [...s, id]); refresh(); };
+A.repost = (id) => {
+  if (needAuth()) return; const p = posts.find((x) => x.id === id); if (!p || !confirm("Сделать репост в свою ленту?")) return;
+  p.reposts = (p.reposts || 0) + 1; if (p.fid) updateDoc(doc(db, "posts", p.fid), { reposts: p.reposts }).catch(() => {});
+  const n = { id: "p" + Date.now() + Math.random().toString(36).slice(2, 5), authorUid: me.uid, author: prof?.name || "Пользователь", caption: `🔁 Репост от ${p.author}: ${p.caption || ""}`, mediaType: p.mediaType, mediaData: p.mediaData, likes: [], comments: [], views: [], createdAt: Date.now(), createdAtLabel: new Date().toLocaleString("ru-RU") };
+  posts.unshift(n); savePosts(); refresh(); addDoc(collection(db, "posts"), n).catch(() => {});
+};
+A.send = (id) => {
+  if (needAuth()) return; const p = posts.find((x) => x.id === id); if (!p) return; const txt = `Пост от ${p.author}: ${p.caption || "(медиапост)"}`; $("shPrev").textContent = txt;
+  const l = users.filter((u) => u.uid !== me.uid && !blocked.has(u.uid));
+  $("shList").innerHTML = l.map((u) => `<div class="li" data-su="${u.uid}"><img class="av" width="38" height="38" src="${u.photoURL || DEF}" alt="" /><span class="grow trunc">${esc(u.name || u.username)}</span><button class="btn pri">Отправить</button></div>`).join("") || `<div class="empty">Нет пользователей</div>`;
+  $("shList").querySelectorAll("[data-su]").forEach((el) => (el.onclick = async () => {
+    const cid = pairId(me.uid, el.dataset.su);
+    await setDoc(doc(db, "chats", cid), { pairKey: cid, members: [me.uid, el.dataset.su], lastMessage: txt, lastSenderId: me.uid, lastReadByPeer: false, updatedAt: serverTimestamp() }, { merge: true }).catch(() => {});
+    await addDoc(collection(db, "chats", cid, "messages"), { senderId: me.uid, text: txt, createdAt: serverTimestamp() }).catch(() => {});
+    el.querySelector("button").textContent = "Отправлено ✓";
+  }));
+  show("pshare");
+};
+$("shClose").onclick = () => show("pshare", false);
+
 /* ---------- Профиль на весь экран ---------- */
 async function openProfile(uid) {
   const u = findUser(uid) || (me && uid === me.uid ? { uid, ...prof } : { uid, name: "Пользователь", username: String(uid).slice(0, 6), photoURL: DEF });
@@ -503,14 +572,14 @@ async function openProfile(uid) {
   $("pfPhone").textContent = u.phone ? "📞 " + u.phone : ""; $("pfBio").textContent = u.bio || "";
   const my = posts.filter((p) => p.authorUid === uid && p.mediaData);
   $("pfPosts").textContent = posts.filter((p) => p.authorUid === uid).length;
-  $("pfGrid").innerHTML = my.map((p) => p.mediaType === "video" ? `<video src="${p.mediaData}" style="width:100%;aspect-ratio:1;object-fit:cover"></video>` : `<img src="${p.mediaData}" style="width:100%;aspect-ratio:1;object-fit:cover" alt="" />`).join("") || `<div class="empty" style="grid-column:1/-1">Публикаций пока нет</div>`;
+  $("pfGrid").innerHTML = gridHtml(my);
   $("pfFers").textContent = mine ? followers.size : "…"; $("pfFing").textContent = mine ? following.size : "…";
   if (!mine) {
     getDocs(collection(db, "users", uid, "followers")).then((s) => ($("pfFers").textContent = s.size)).catch(() => ($("pfFers").textContent = 0));
     getDocs(collection(db, "users", uid, "following")).then((s) => ($("pfFing").textContent = s.size)).catch(() => ($("pfFing").textContent = 0));
   }
   const b = $("pfBtns");
-  if (mine) { b.innerHTML = `<button class="btn grow" id="pfEdit">Редактировать профиль</button>`; $("pfEdit").onclick = openEdit; }
+  if (mine) { b.innerHTML = `<button class="btn grow" id="pfEdit">Редактировать профиль</button><button class="btn" id="pfSaved">🔖 Сохранённые</button>`; $("pfEdit").onclick = openEdit; $("pfSaved").onclick = () => { $("pfGrid").innerHTML = gridHtml(posts.filter((p) => savedIds().includes(p.id) && p.mediaData)); }; }
   else {
     const sub = following.has(uid);
     b.innerHTML = `<button class="btn grow ${sub ? "" : "grn"}" id="pfFol">${sub ? "Отписаться" : "Подписаться"}</button><button class="btn pri grow" id="pfMsg">💬 Написать</button><button class="btn" id="pfCall">📞</button><button class="btn red" id="pfBlk">🚫</button>`;
@@ -566,9 +635,9 @@ $("dSearch").onclick = openSearch; $("sideSearch").onclick = openSearch; $("srCl
 /* ---------- Мессенджер ---------- */
 function openMsgr(tab = "chats") { show("msgr"); document.body.style.overflow = "hidden"; if (me) setTab(tab); }
 function closeMsgr() { show("msgr", false); document.body.style.overflow = ""; }
-function setTab(t) { show("chatsView", t === "chats"); show("roulView", t === "roul", "block"); $("tabChats").classList.toggle("pri", t === "chats"); $("tabRoul").classList.toggle("pri", t === "roul"); if (t === "roul" && me) { updateDoc(doc(db, "users", me.uid), { rouletteEntered: true }).catch(() => {}); roulCount(); } }
+function setTab(t) { show("chatsView", t === "chats"); show("roulView", t === "roul", "block"); show("gamesView", t === "games", "block"); rBot = t === "games"; if (rBot && me) { bData.members = [me.uid, "bot"]; renderGame(bData.game); } $("tabGames").classList.toggle("pri", t === "games"); $("tabChats").classList.toggle("pri", t === "chats"); $("tabRoul").classList.toggle("pri", t === "roul"); if (t === "roul" && me) { updateDoc(doc(db, "users", me.uid), { rouletteEntered: true }).catch(() => {}); roulCount(); } }
 $("chatBtn").onclick = () => openMsgr(); $("authBack").onclick = closeMsgr; $("exitBtn").onclick = closeMsgr;
-$("tabChats").onclick = () => setTab("chats"); $("tabRoul").onclick = () => setTab("roul");
+$("tabChats").onclick = () => setTab("chats"); $("tabRoul").onclick = () => setTab("roul"); $("tabGames").onclick = () => setTab("games");
 $("gLogin").onclick = async () => { try { await signInWithPopup(auth, provider); } catch (e) { if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") await signInWithRedirect(auth, provider); else alert("Ошибка входа: " + (e.message || e.code)); } };
 
 function renderChatList() {
@@ -742,7 +811,7 @@ function watchIncoming(uid) {
 /* ---------- Рулетка: возраст, переписка/разговор, игры ---------- */
 const roulCount = () => {};
 const RQ = "roulette_queue", RR = "roulette_rooms";
-let rMode = "chat", rRoom = null, rData = null, rUnsubQ = null, rUnsubRoom = null, rPend = null;
+let rMode = "chat", rRoom = null, rData = null, rUnsubQ = null, rUnsubRoom = null, rPend = null, rBot = false, bData = { members: [], ended: false, game: null };
 $("rAge").value = ls.get("rtk_age", "");
 const setMode = (m) => { rMode = m; $("rmChat").classList.toggle("pri", m === "chat"); $("rmVoice").classList.toggle("pri", m === "voice"); };
 $("rmChat").onclick = () => setMode("chat"); $("rmVoice").onclick = () => setMode("voice");
@@ -786,30 +855,33 @@ function rJoin(id) {
     $("rPeer").innerHTML = `<img class="av" width="42" height="42" src="${roulPeer.photoURL || DEF}" alt="" /><div class="grow"><b>${esc(roulPeer.name || "Собеседник")}</b><div class="muted">${d.ended ? "Собеседник вышел — нажмите «Следующий»" : d.mode === "voice" ? "🎙 Разговор" : "💬 Переписка"}</div></div>`;
     if (first) { first = false; if (d.mode === "voice" && d.caller === me.uid) startCall(roulPeer); }
     if (d.ended && callId) endCall(false);
-    renderGame(d.game);
+    if (!rBot) renderGame(d.game);
   });
 }
+$("rBotBtn").onclick = async () => { await rLeave(false); rView("setup"); setTab("games"); };
 $("rCancel").onclick = async () => { await rLeave(false); rView("setup"); };
 $("rStop").onclick = async () => { await rLeave(); rView("setup"); };
 $("rNext").onclick = async () => { await rLeave(); $("rFind").click(); };
 $("roulForm").onsubmit = async (e) => { e.preventDefault(); const t = $("roulInput").value.trim(); if (!t || !rRoom) return; $("roulInput").value = ""; await addDoc(collection(db, RR, rRoom, "messages"), { senderId: me.uid, text: t, createdAt: serverTimestamp() }); };
 
 /* Игры */
-const gameSet = (g) => updateDoc(doc(db, RR, rRoom), { game: g }).catch(() => {});
-const other = () => rData.members.find((x) => x !== me.uid);
-$("rTtt").onclick = () => rRoom && !rData.ended && gameSet({ type: "ttt", board: Array(9).fill(""), X: me.uid, O: other(), turn: me.uid, winner: "" });
+const GD = () => (rBot ? bData : rRoom ? rData : null);
+const gameSet = (g) => { if (rBot) { bData.game = g; renderGame(g); setTimeout(botMove, 700); return; } return updateDoc(doc(db, RR, rRoom), { game: g }).catch(() => {}); };
+const other = () => GD().members.find((x) => x !== me.uid);
+$("rTtt").onclick = () => GD() && !GD().ended && gameSet({ type: "ttt", board: Array(9).fill(""), X: me.uid, O: other(), turn: me.uid, winner: "" });
 $("rUno").onclick = () => {
-  if (!rRoom || rData.ended) return; const deck = mkDeck(), o = other(), h = { [me.uid]: deck.splice(0, 7), [o]: deck.splice(0, 7) };
+  if (!GD() || GD().ended) return; const deck = mkDeck(), o = other(), h = { [me.uid]: deck.splice(0, 7), [o]: deck.splice(0, 7) };
   const ti = deck.findIndex((c) => c[0] !== "W" && /^\d$/.test(c.slice(1))), top = deck.splice(ti, 1)[0];
   gameSet({ type: "uno", deck, hands: h, top, color: top[0], turn: me.uid, winner: "" });
 };
+$("bTtt").onclick = $("rTtt").onclick; $("bUno").onclick = $("rUno").onclick;
 const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const UC = { R: "#dc2626", Y: "#ca8a04", G: "#16a34a", B: "#2563eb", W: "#111827" };
 const mkDeck = () => { const d = []; for (const c of "RYGB") { d.push(c + "0"); for (let n = 1; n <= 9; n++) d.push(c + n, c + n); for (const s of ["S", "S", "R", "R", "D", "D"]) d.push(c + s); } for (let i = 0; i < 4; i++) d.push("W", "W4"); for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } return d; };
 const cLabel = (c) => { const v = c.slice(1); return c[0] === "W" ? (v === "4" ? "+4" : "🌈") : v === "D" ? "+2" : v === "S" ? "⛔" : v === "R" ? "🔄" : v; };
 const cBtn = (c, attr = "") => `<button ${attr} style="width:46px;height:68px;border-radius:9px;border:2px solid #fff;background:${UC[c[0]]};color:#fff;font-weight:900;font-size:17px;flex-shrink:0;cursor:pointer">${cLabel(c)}</button>`;
 function renderGame(g) {
-  const box = $("rGame"); if (!g) { box.innerHTML = ""; return; } const mt = g.turn === me.uid, close = `<button class="btn" data-gx="1">Закрыть игру</button>`;
+  const box = $(rBot ? "bGame" : "rGame"); if (!g) { box.innerHTML = ""; return; } const mt = g.turn === me.uid, close = `<button class="btn" data-gx="1">Закрыть игру</button>`;
   if (g.type === "ttt") {
     const st = g.winner ? (g.winner === "draw" ? "Ничья" : g.winner === me.uid ? "🏆 Вы победили!" : "Вы проиграли") : mt ? "Ваш ход" : "Ход собеседника";
     box.innerHTML = `<div class="card" style="text-align:center"><b>Крестики-нолики</b> <span class="muted">Вы: ${g.X === me.uid ? "❌" : "⭕"}</span><div style="display:grid;grid-template-columns:repeat(3,68px);gap:6px;justify-content:center;margin:10px 0">${g.board.map((c, i) => `<button class="btn" data-tc="${i}" style="height:68px;font-size:28px">${c === "X" ? "❌" : c === "O" ? "⭕" : ""}</button>`).join("")}</div><div class="muted" style="margin-bottom:8px">${st}</div>${close}</div>`;
@@ -824,15 +896,15 @@ function renderGame(g) {
   }
 }
 const unoDraw = (g, uid, n) => { for (let k = 0; k < n; k++) { if (!g.deck.length) g.deck = mkDeck(); g.hands[uid].push(g.deck.pop()); } };
-async function unoPlay(i, col) {
-  const g = JSON.parse(JSON.stringify(rData.game)), o = other(), hand = g.hands[me.uid], c = hand[i]; if (!c || g.turn !== me.uid || g.winner) return;
+async function unoPlay(i, col, who = me.uid) {
+  const g = JSON.parse(JSON.stringify(GD().game)), o = GD().members.find((x) => x !== who), hand = g.hands[who], c = hand[i]; if (!c || g.turn !== who || g.winner) return;
   const v = c.slice(1); if (!(c[0] === "W" || c[0] === g.color || (g.top[0] !== "W" && v === g.top.slice(1)))) return;
   hand.splice(i, 1); g.top = c; g.color = c[0] === "W" ? col : c[0]; let next = o;
-  if (c === "W4") { unoDraw(g, o, 4); next = me.uid; } else if (v === "D") { unoDraw(g, o, 2); next = me.uid; } else if (v === "S" || v === "R") next = me.uid;
-  if (!hand.length) g.winner = me.uid; g.turn = next; gameSet(g);
+  if (c === "W4") { unoDraw(g, o, 4); next = who; } else if (v === "D") { unoDraw(g, o, 2); next = who; } else if (v === "S" || v === "R") next = who;
+  if (!hand.length) g.winner = who; g.turn = next; gameSet(g);
 }
-$("rGame").onclick = (e) => {
-  const t = e.target.closest("button"); if (!t || !rData?.game) return; const g = rData.game;
+const gameClick = (e) => {
+  const t = e.target.closest("button"); if (!t || !GD()?.game) return; const g = GD().game;
   if (t.dataset.gx) return gameSet(null);
   if (g.type === "ttt" && t.dataset.tc !== undefined) {
     const i = +t.dataset.tc; if (g.winner || g.turn !== me.uid || g.board[i]) return;
@@ -845,6 +917,23 @@ $("rGame").onclick = (e) => {
     else if (t.dataset.uw && rPend !== null) { const i = rPend; rPend = null; unoPlay(i, t.dataset.uw); }
   }
 };
+$("rGame").onclick = gameClick; $("bGame").onclick = gameClick;
+/* Бот-соперник */
+function botMove() {
+  const g = bData.game; if (!rBot || !g || g.winner || g.turn !== "bot") return;
+  if (g.type === "ttt") {
+    const b = [...g.board], e = b.map((c, i) => (c ? -1 : i)).filter((i) => i >= 0);
+    const tryM = (s) => e.find((i) => { const c = [...b]; c[i] = s; return LINES.some((l) => l.every((k) => c[k] === s)); });
+    let m = tryM("O"); if (m === undefined) m = tryM("X"); if (m === undefined) m = b[4] ? e[Math.floor(Math.random() * e.length)] : 4;
+    b[m] = "O"; gameSet({ ...g, board: b, turn: me.uid, winner: LINES.some((l) => l.every((k) => b[k] === "O")) ? "bot" : b.every(Boolean) ? "draw" : "" });
+  } else {
+    const h = g.hands.bot, ok = (c) => c[0] === "W" || c[0] === g.color || (g.top[0] !== "W" && c.slice(1) === g.top.slice(1));
+    let i = h.findIndex((c) => c[0] !== "W" && ok(c)); if (i < 0) i = h.findIndex(ok);
+    if (i >= 0) { const cnt = {}; h.forEach((x) => x[0] !== "W" && (cnt[x[0]] = (cnt[x[0]] || 0) + 1)); unoPlay(i, Object.keys(cnt).sort((p, q) => cnt[q] - cnt[p])[0] || "R", "bot"); }
+    else { const n = JSON.parse(JSON.stringify(g)); unoDraw(n, "bot", 1); n.turn = me.uid; gameSet(n); }
+  }
+}
+
 
 /* ---------- Авторизация и подписки ---------- */
 async function claimOwner(u) {
