@@ -59,7 +59,7 @@ header{position:sticky;top:0;z-index:40;height:60px;display:flex;align-items:cen
   </button>
   <div class="row" style="gap:6px">
     <button id="chatBtn" class="btn pri">💬 Чат <span id="unread" style="display:none;background:#f43f5e;border-radius:99px;padding:0 6px">0</span></button>
-    <button id="authBtn" class="btn">👤</button>
+    <button id="authBtn" class="btn" style="display:none">👤</button>
     <button id="cartBtn" class="btn">🛒 <span id="cartCount">0</span></button>
   </div>
 </header>
@@ -99,9 +99,9 @@ header{position:sticky;top:0;z-index:40;height:60px;display:flex;align-items:cen
     <b class="grow" id="crTitle" style="text-align:center">Новая публикация</b>
     <button id="crPublish" class="btn pri">Поделиться</button>
   </div>
-  <div id="crPrev" style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#0b0b0b;overflow:hidden"><span class="muted">Выберите фото из галереи</span></div>
+  <div id="crPrev" style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#0b0b0b;overflow:hidden"><div style="width:90px;height:90px;border-radius:50%;border:2px dashed #475569;display:flex;align-items:center;justify-content:center;font-size:48px;color:#94a3b8;cursor:pointer">+</div></div>
   <div style="padding:12px;display:flex;flex-direction:column;gap:8px;background:#000">
-    <input id="crFile" type="file" class="muted" />
+    <input id="crFile" type="file" style="display:none" />
     <input id="crCaption" class="inp" placeholder="Подпись..." />
     <div id="crStatus" class="muted" style="color:#34d399"></div>
   </div>
@@ -240,12 +240,24 @@ header{position:sticky;top:0;z-index:40;height:60px;display:flex;align-items:cen
     </div>
     <div id="roulView" style="display:none;flex:1;overflow-y:auto;padding:16px">
       <div class="card" style="max-width:540px;margin:0 auto;display:flex;flex-direction:column;gap:12px">
-        <b class="g" style="font-size:18px">🎲 Голосовая рулетка</b>
-        <div id="roulCount" style="color:#34d399;font-size:13px;font-weight:800">Зашло в рулетку: 0</div>
-        <div class="row"><button id="roulNext" class="btn grow" style="background:linear-gradient(90deg,#ff7a00,#22c55e);color:#09090b;border:none;padding:12px">Найти и говорить</button><button id="roulSkip" class="btn">Следующий ⏭</button></div>
-        <div id="roulCard" class="li muted" style="cursor:default">Нажмите «Найти и говорить»</div>
-        <div id="roulMsgs" style="height:210px;overflow-y:auto;padding:10px;border-radius:16px;background:#0b1120;border:1px solid #1f2937;display:flex;flex-direction:column;gap:8px"></div>
-        <form id="roulForm" class="row"><input id="roulInput" class="inp" placeholder="Написать в рулетке..." /><button class="btn pri">➤</button></form>
+        <b class="g" style="font-size:18px">🎲 Рулетка</b>
+        <div id="rSetup" style="display:flex;flex-direction:column;gap:10px">
+          <div class="row"><button id="rmChat" class="btn pri grow">💬 Переписка</button><button id="rmVoice" class="btn grow">🎙 Разговор</button></div>
+          <div class="muted">Ваш возраст</div>
+          <input id="rAge" class="inp" type="number" min="14" max="99" placeholder="Например, 20" />
+          <div class="muted">Возраст собеседника</div>
+          <div class="row"><input id="rFrom" class="inp" type="number" min="14" max="99" value="14" /><span>—</span><input id="rTo" class="inp" type="number" min="14" max="99" value="99" /></div>
+          <button id="rFind" class="btn" style="background:linear-gradient(90deg,#ff7a00,#22c55e);color:#09090b;border:none;padding:13px;font-size:14px">Найти собеседника</button>
+        </div>
+        <div id="rSearch" class="muted" style="display:none;text-align:center;padding:20px">Ищем собеседника…<br /><br /><button id="rCancel" class="btn">Отмена</button></div>
+        <div id="rRoom" style="display:none;flex-direction:column;gap:10px">
+          <div id="rPeer" class="li" style="cursor:default"></div>
+          <div class="row"><button id="rTtt" class="btn grow">❌⭕ Крестики-нолики</button><button id="rUno" class="btn grow">🃏 UNO</button></div>
+          <div id="rGame"></div>
+          <div id="roulMsgs" style="height:190px;overflow-y:auto;padding:10px;border-radius:16px;background:#0b1120;border:1px solid #1f2937;display:flex;flex-direction:column;gap:8px"></div>
+          <form id="roulForm" class="row"><input id="roulInput" class="inp" placeholder="Сообщение..." /><button class="btn pri">➤</button></form>
+          <div class="row"><button id="rNext" class="btn grow" style="padding:11px">Следующий ⏭</button><button id="rStop" class="btn red">Выйти</button></div>
+        </div>
       </div>
     </div>
   </div>
@@ -421,8 +433,9 @@ function setCreateMode(m) {
 $("dPlus").onclick = () => {
   if (needAuth()) return; draft = null; $("crFile").value = ""; $("crCaption").value = ""; $("crStatus").textContent = "";
   $("crFile").accept = isOwner() ? "image/*,video/*" : "image/*";
-  $("crPrev").innerHTML = `<span class="muted">Выберите фото${isOwner() ? " или видео" : ""} из галереи</span>`; setCreateMode("post"); show("create");
+  $("crPrev").innerHTML = `<div style="width:90px;height:90px;border-radius:50%;border:2px dashed #475569;display:flex;align-items:center;justify-content:center;font-size:48px;color:#94a3b8;cursor:pointer">+</div>`; setCreateMode("post"); show("create");
 };
+$("crPrev").onclick = () => $("crFile").click();
 $("crClose").onclick = () => show("create", false);
 $("crTabPost").onclick = () => setCreateMode("post"); $("crTabStory").onclick = () => setCreateMode("story");
 $("crFile").onchange = async (e) => {
@@ -726,24 +739,112 @@ function watchIncoming(uid) {
   }));
 }
 
-/* ---------- Рулетка ---------- */
-const roulCount = () => ($("roulCount").textContent = "Зашло в рулетку: " + users.filter((u) => u.rouletteEntered === true).length);
-async function roulNext() {
-  if (!me) return openMsgr(); const pool = users.filter((u) => u.uid !== me.uid && !blocked.has(u.uid));
-  if (!pool.length) { $("roulCard").textContent = "Пока нет других пользователей."; return; }
-  if (callId) await endCall(true);
-  const c = pool.length > 1 && roulPeer ? pool.filter((u) => u.uid !== roulPeer.uid) : pool; roulPeer = c[Math.floor(Math.random() * c.length)];
-  roulChat = pairId(me.uid, roulPeer.uid); await setDoc(doc(db, "chats", roulChat), { pairKey: roulChat, members: [me.uid, roulPeer.uid], updatedAt: serverTimestamp() }, { merge: true });
-  $("roulCard").innerHTML = `<img class="av" width="42" height="42" src="${roulPeer.photoURL || DEF}" alt="" /><div class="grow" data-rp="${roulPeer.uid}"><b>${esc(roulPeer.name || "Пользователь")}</b><div class="muted">@${esc(roulPeer.username || "user")}</div></div>`;
-  $("roulCard").querySelector("[data-rp]").onclick = () => openProfile(roulPeer.uid);
-  if (unsubRoul) unsubRoul();
-  unsubRoul = onSnapshot(query(collection(db, "chats", roulChat, "messages"), orderBy("createdAt", "asc")), (s) => {
-    const box = $("roulMsgs"); box.innerHTML = ""; s.forEach((d) => { const m = d.data(), mine = m.senderId === me.uid, b = document.createElement("div"); b.className = "bub"; b.style.cssText = `align-self:${mine ? "flex-end" : "flex-start"};background:${mine ? "#2563eb" : "#1e293b"}`; b.innerHTML = fmtMsg(m.text, m.fontClass); box.appendChild(b); }); box.scrollTop = box.scrollHeight;
-  });
-  startCall(roulPeer);
+/* ---------- Рулетка: возраст, переписка/разговор, игры ---------- */
+const roulCount = () => {};
+const RQ = "roulette_queue", RR = "roulette_rooms";
+let rMode = "chat", rRoom = null, rData = null, rUnsubQ = null, rUnsubRoom = null, rPend = null;
+$("rAge").value = ls.get("rtk_age", "");
+const setMode = (m) => { rMode = m; $("rmChat").classList.toggle("pri", m === "chat"); $("rmVoice").classList.toggle("pri", m === "voice"); };
+$("rmChat").onclick = () => setMode("chat"); $("rmVoice").onclick = () => setMode("voice");
+const rView = (v) => { show("rSetup", v === "setup"); show("rSearch", v === "search", "block"); show("rRoom", v === "room"); };
+async function rLeave(mark = true) {
+  if (rUnsubQ) { rUnsubQ(); rUnsubQ = null; } if (unsubRoul) { unsubRoul(); unsubRoul = null; } if (rUnsubRoom) { rUnsubRoom(); rUnsubRoom = null; }
+  if (me) { deleteDoc(doc(db, RQ, me.uid)).catch(() => {}); if (mark && rRoom) updateDoc(doc(db, RR, rRoom), { ended: true }).catch(() => {}); }
+  if (callId) await endCall(true); rRoom = null; rData = null; roulPeer = null;
 }
-$("roulNext").onclick = roulNext; $("roulSkip").onclick = roulNext;
-$("roulForm").onsubmit = async (e) => { e.preventDefault(); const t = $("roulInput").value.trim(); if (!t || !me || !roulChat) return; $("roulInput").value = ""; await addDoc(collection(db, "chats", roulChat, "messages"), { senderId: me.uid, text: t, createdAt: serverTimestamp() }); await setDoc(doc(db, "chats", roulChat), { lastMessage: t, lastSenderId: me.uid, lastReadByPeer: false, updatedAt: serverTimestamp() }, { merge: true }); };
+$("rFind").onclick = async () => {
+  if (!me) return openMsgr();
+  const age = +$("rAge").value, from = +$("rFrom").value || 14, to = +$("rTo").value || 99;
+  if (!(age >= 14 && age <= 99)) { alert("Укажите ваш возраст (14–99)."); return; }
+  ls.set("rtk_age", age); await rLeave(false); rView("search");
+  const my = { name: prof?.name || "Пользователь", photoURL: prof?.photoURL || DEF, username: prof?.username || "" };
+  await setDoc(doc(db, RQ, me.uid), { uid: me.uid, ...my, age, from, to, mode: rMode, roomId: "", ts: Date.now() }).catch(() => {});
+  let found = null;
+  try {
+    const s = await getDocs(query(collection(db, RQ), where("mode", "==", rMode)));
+    s.forEach((d) => { const c = d.data(); if (found || c.uid === me.uid || c.roomId || Date.now() - c.ts > 90000 || blocked.has(c.uid)) return;
+      if (c.age >= from && c.age <= to && age >= c.from && age <= c.to && (c.age < 18) === (age < 18)) found = c; });
+  } catch (_) {}
+  if (found) {
+    const id = "rr_" + Date.now() + Math.random().toString(36).slice(2, 6);
+    await setDoc(doc(db, RR, id), { members: [me.uid, found.uid], info: { [me.uid]: my, [found.uid]: { name: found.name, photoURL: found.photoURL, username: found.username } }, mode: rMode, caller: me.uid, ended: false, game: null });
+    await updateDoc(doc(db, RQ, found.uid), { roomId: id }).catch(() => {});
+    await deleteDoc(doc(db, RQ, me.uid)).catch(() => {}); rJoin(id);
+  } else {
+    rUnsubQ = onSnapshot(doc(db, RQ, me.uid), (s) => { const d = s.data(); if (d?.roomId) { rUnsubQ && rUnsubQ(); rUnsubQ = null; deleteDoc(doc(db, RQ, me.uid)).catch(() => {}); rJoin(d.roomId); } });
+  }
+};
+function rJoin(id) {
+  rRoom = id; rView("room"); $("roulMsgs").innerHTML = ""; $("rGame").innerHTML = ""; let first = true;
+  unsubRoul = onSnapshot(query(collection(db, RR, id, "messages"), orderBy("createdAt", "asc")), (s) => {
+    const box = $("roulMsgs"); box.innerHTML = "";
+    s.forEach((d) => { const m = d.data(), mine = m.senderId === me.uid, b = document.createElement("div"); b.className = "bub"; b.style.cssText = `align-self:${mine ? "flex-end" : "flex-start"};background:${mine ? "#2563eb" : "#1e293b"}`; b.innerHTML = fmtMsg(m.text, "f0"); box.appendChild(b); });
+    box.scrollTop = box.scrollHeight;
+  });
+  rUnsubRoom = onSnapshot(doc(db, RR, id), (s) => {
+    const d = s.data(); if (!d) return; rData = d; const oid = d.members.find((x) => x !== me.uid); roulPeer = { uid: oid, ...(d.info[oid] || {}) };
+    $("rPeer").innerHTML = `<img class="av" width="42" height="42" src="${roulPeer.photoURL || DEF}" alt="" /><div class="grow"><b>${esc(roulPeer.name || "Собеседник")}</b><div class="muted">${d.ended ? "Собеседник вышел — нажмите «Следующий»" : d.mode === "voice" ? "🎙 Разговор" : "💬 Переписка"}</div></div>`;
+    if (first) { first = false; if (d.mode === "voice" && d.caller === me.uid) startCall(roulPeer); }
+    if (d.ended && callId) endCall(false);
+    renderGame(d.game);
+  });
+}
+$("rCancel").onclick = async () => { await rLeave(false); rView("setup"); };
+$("rStop").onclick = async () => { await rLeave(); rView("setup"); };
+$("rNext").onclick = async () => { await rLeave(); $("rFind").click(); };
+$("roulForm").onsubmit = async (e) => { e.preventDefault(); const t = $("roulInput").value.trim(); if (!t || !rRoom) return; $("roulInput").value = ""; await addDoc(collection(db, RR, rRoom, "messages"), { senderId: me.uid, text: t, createdAt: serverTimestamp() }); };
+
+/* Игры */
+const gameSet = (g) => updateDoc(doc(db, RR, rRoom), { game: g }).catch(() => {});
+const other = () => rData.members.find((x) => x !== me.uid);
+$("rTtt").onclick = () => rRoom && !rData.ended && gameSet({ type: "ttt", board: Array(9).fill(""), X: me.uid, O: other(), turn: me.uid, winner: "" });
+$("rUno").onclick = () => {
+  if (!rRoom || rData.ended) return; const deck = mkDeck(), o = other(), h = { [me.uid]: deck.splice(0, 7), [o]: deck.splice(0, 7) };
+  const ti = deck.findIndex((c) => c[0] !== "W" && /^\d$/.test(c.slice(1))), top = deck.splice(ti, 1)[0];
+  gameSet({ type: "uno", deck, hands: h, top, color: top[0], turn: me.uid, winner: "" });
+};
+const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const UC = { R: "#dc2626", Y: "#ca8a04", G: "#16a34a", B: "#2563eb", W: "#111827" };
+const mkDeck = () => { const d = []; for (const c of "RYGB") { d.push(c + "0"); for (let n = 1; n <= 9; n++) d.push(c + n, c + n); for (const s of ["S", "S", "R", "R", "D", "D"]) d.push(c + s); } for (let i = 0; i < 4; i++) d.push("W", "W4"); for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } return d; };
+const cLabel = (c) => { const v = c.slice(1); return c[0] === "W" ? (v === "4" ? "+4" : "🌈") : v === "D" ? "+2" : v === "S" ? "⛔" : v === "R" ? "🔄" : v; };
+const cBtn = (c, attr = "") => `<button ${attr} style="width:46px;height:68px;border-radius:9px;border:2px solid #fff;background:${UC[c[0]]};color:#fff;font-weight:900;font-size:17px;flex-shrink:0;cursor:pointer">${cLabel(c)}</button>`;
+function renderGame(g) {
+  const box = $("rGame"); if (!g) { box.innerHTML = ""; return; } const mt = g.turn === me.uid, close = `<button class="btn" data-gx="1">Закрыть игру</button>`;
+  if (g.type === "ttt") {
+    const st = g.winner ? (g.winner === "draw" ? "Ничья" : g.winner === me.uid ? "🏆 Вы победили!" : "Вы проиграли") : mt ? "Ваш ход" : "Ход собеседника";
+    box.innerHTML = `<div class="card" style="text-align:center"><b>Крестики-нолики</b> <span class="muted">Вы: ${g.X === me.uid ? "❌" : "⭕"}</span><div style="display:grid;grid-template-columns:repeat(3,68px);gap:6px;justify-content:center;margin:10px 0">${g.board.map((c, i) => `<button class="btn" data-tc="${i}" style="height:68px;font-size:28px">${c === "X" ? "❌" : c === "O" ? "⭕" : ""}</button>`).join("")}</div><div class="muted" style="margin-bottom:8px">${st}</div>${close}</div>`;
+  } else {
+    const o = other(), mine = g.hands[me.uid] || [], opp = (g.hands[o] || []).length;
+    const st = g.winner ? (g.winner === me.uid ? "🏆 Вы победили!" : "Вы проиграли") : mt ? "Ваш ход" : "Ход собеседника";
+    box.innerHTML = `<div class="card" style="text-align:center"><b>UNO</b> <span class="muted">У собеседника карт: ${opp}</span>
+      <div class="row" style="justify-content:center;margin:10px 0;gap:14px"><button class="btn" data-ud="1" style="height:68px">Взять<br />карту</button><div style="border:3px solid ${UC[g.color]};border-radius:12px;padding:2px">${cBtn(g.top)}</div></div>
+      ${rPend !== null ? `<div class="row" style="justify-content:center;margin-bottom:8px">${"RYGB".split("").map((c) => `<button data-uw="${c}" style="width:40px;height:40px;border-radius:50%;border:2px solid #fff;background:${UC[c]}"></button>`).join("")}</div>` : ""}
+      <div class="row nsb" style="overflow-x:auto;padding:4px">${mine.map((c, i) => cBtn(c, `data-uc="${i}"`)).join("")}</div>
+      <div class="muted" style="margin:8px 0">${st}</div>${close}</div>`;
+  }
+}
+const unoDraw = (g, uid, n) => { for (let k = 0; k < n; k++) { if (!g.deck.length) g.deck = mkDeck(); g.hands[uid].push(g.deck.pop()); } };
+async function unoPlay(i, col) {
+  const g = JSON.parse(JSON.stringify(rData.game)), o = other(), hand = g.hands[me.uid], c = hand[i]; if (!c || g.turn !== me.uid || g.winner) return;
+  const v = c.slice(1); if (!(c[0] === "W" || c[0] === g.color || (g.top[0] !== "W" && v === g.top.slice(1)))) return;
+  hand.splice(i, 1); g.top = c; g.color = c[0] === "W" ? col : c[0]; let next = o;
+  if (c === "W4") { unoDraw(g, o, 4); next = me.uid; } else if (v === "D") { unoDraw(g, o, 2); next = me.uid; } else if (v === "S" || v === "R") next = me.uid;
+  if (!hand.length) g.winner = me.uid; g.turn = next; gameSet(g);
+}
+$("rGame").onclick = (e) => {
+  const t = e.target.closest("button"); if (!t || !rData?.game) return; const g = rData.game;
+  if (t.dataset.gx) return gameSet(null);
+  if (g.type === "ttt" && t.dataset.tc !== undefined) {
+    const i = +t.dataset.tc; if (g.winner || g.turn !== me.uid || g.board[i]) return;
+    const b = [...g.board]; b[i] = g.X === me.uid ? "X" : "O"; const w = LINES.some((l) => l.every((k) => b[k] === b[i])) ? me.uid : b.every(Boolean) ? "draw" : "";
+    gameSet({ ...g, board: b, turn: other(), winner: w });
+  }
+  if (g.type === "uno") {
+    if (t.dataset.ud) { if (g.turn !== me.uid || g.winner) return; const n = JSON.parse(JSON.stringify(g)); unoDraw(n, me.uid, 1); n.turn = other(); rPend = null; gameSet(n); }
+    else if (t.dataset.uc !== undefined) { const i = +t.dataset.uc, c = g.hands[me.uid][i]; if (c[0] === "W") { rPend = i; renderGame(g); } else { rPend = null; unoPlay(i); } }
+    else if (t.dataset.uw && rPend !== null) { const i = rPend; rPend = null; unoPlay(i, t.dataset.uw); }
+  }
+};
 
 /* ---------- Авторизация и подписки ---------- */
 async function claimOwner(u) {
