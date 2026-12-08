@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>runotoks — Лента, магазин, мессенджер и голосовая рулетка</title>
+<meta name="description" content="Рунотокс (runotoks) — лента постов, магазин товаров, мессенджер, сторис и голосовая рулетка." />
+<meta name="theme-color" content="#0b1120" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;width:100%;max-width:100vw;overflow-x:hidden;font-family:Inter,system-ui,sans-serif;background:#0b1120;color:#f8fafc;-webkit-user-select:none;user-select:none}
+input,textarea,select{-webkit-user-select:text;user-select:text;font-family:inherit}
+.nsb::-webkit-scrollbar{display:none}.nsb{scrollbar-width:none}
+.btn{padding:8px 12px;border-radius:12px;border:1px solid #334155;background:#1e293b;color:#f8fafc;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.pri{background:#2563eb;border-color:#2563eb}.grn{background:#059669;border-color:#059669}.red{background:#450a0a;border-color:#7f1d1d;color:#fecaca}
+.inp{width:100%;padding:10px 12px;border-radius:12px;border:1px solid #334155;background:#0b1120;color:#fff;font-size:14px;outline:none}
+.ov{position:fixed;inset:0;display:none;flex-direction:column;background:#0b1120;color:#f8fafc;overflow:hidden}
+.bar{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#111827;border-bottom:1px solid #1f2937;flex-shrink:0}
+.row{display:flex;align-items:center;gap:10px}.grow{flex:1;min-width:0}
+.av{border-radius:50%;object-fit:cover;background:#1e293b;flex-shrink:0}
+.ring{padding:2px;border-radius:50%;background:conic-gradient(#ff7a00,#ffae00,#22c55e,#16a34a,#ff7a00);display:inline-flex;flex-shrink:0}
+.ring img{border:2px solid #0b1120}
+.g{background:linear-gradient(90deg,#ff7a00,#84cc16,#22c55e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card{background:#111827;border:1px solid #1f2937;border-radius:22px;padding:14px}
+.li{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:#0f172a;border:1px solid #1f2937;cursor:pointer}
+.trunc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.muted{color:#94a3b8;font-size:12px}.empty{text-align:center;color:#94a3b8;font-size:13px;padding:40px 10px}
+header{position:sticky;top:0;z-index:40;height:60px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;background:rgba(11,17,32,.95);backdrop-filter:blur(10px);border-bottom:1px solid #1f2937}
+.page{padding:12px 12px 110px;max-width:720px;margin:0 auto}
+#dock{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:8px;background:rgba(15,23,42,.94);backdrop-filter:blur(12px);padding:8px 12px;border-radius:999px;border:1px solid rgba(148,163,184,.3)}
+.circ{width:40px;height:40px;border-radius:50%;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;font-weight:800}
+.post{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+.post img.m,.post video.m{width:100%;max-height:560px;object-fit:cover;border-radius:16px;background:#000}
+.menu{display:none;position:absolute;right:0;top:34px;background:#1e293b;border:1px solid #334155;border-radius:14px;padding:6px;z-index:5}
+.cmt{font-size:12px;background:#0b1120;border:1px solid #1f2937;border-radius:12px;padding:7px 10px}
+.stories{display:flex;gap:12px;overflow-x:auto;padding-bottom:10px}
+.st{display:flex;flex-direction:column;align-items:center;gap:3px;flex-shrink:0;cursor:pointer;width:68px;font-size:10px}
+.st .ring{transition:filter .25s,transform .2s}
+.st.seen .ring{filter:grayscale(.6) brightness(.85)}
+.st.active .ring{transform:scale(1.08);filter:brightness(1.25) saturate(1.3)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{padding:4px 10px;border-radius:999px;border:1px solid #334155;background:#0f172a;color:#cbd5e1;font-size:11px;font-weight:700;cursor:pointer}.chip.on{background:#f8fafc;color:#0f172a}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:16px}.gal img{flex:0 0 100%;scroll-snap-align:start;height:280px;object-fit:cover}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.bub{max-width:80%;padding:9px 12px;border-radius:14px;font-size:14px;word-break:break-word;-webkit-touch-callout:none}
+.f0{font-weight:400}.f1{font-weight:800}.f2{font-style:italic}.f3{font-family:ui-monospace,Menlo,monospace}.f4{text-decoration:underline}.f5{font-family:Georgia,serif;font-weight:600}.f6{font-family:"Brush Script MT",cursive;font-style:italic}.f7{font-family:"Trebuchet MS",sans-serif;font-weight:700}
+.glow{text-decoration:underline;text-shadow:0 0 8px #60a5fa,0 0 18px #a855f7}
+#chatsView{flex:1;min-height:0;display:flex}
+#side{width:360px;flex-shrink:0;border-right:1px solid #1f2937;background:#111827;display:flex;flex-direction:column;min-height:0}
+#pane{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+#backBtn{display:none}
+@media(max-width:768px){#side{width:100%;border:none}#pane{display:none}.chatting #side{display:none}.chatting #pane{display:flex}#backBtn{display:inline-block}}
+.cbtn{width:62px;height:62px;border-radius:50%;border:none;background:rgba(255,255,255,.18);color:#fff;font-size:24px;cursor:pointer;backdrop-filter:blur(8px)}
+.cbtn.on{background:#fff;color:#0f172a}
+.act{font-size:20px;padding:6px 12px}
+.full{position:fixed;inset:0;z-index:250;background:#0b1120;overflow:auto;padding:16px;display:flex;flex-direction:column;justify-content:center}
+.full .card{margin:0 auto;width:100%;max-width:480px}
+.toast{background:#2563eb;color:#fff;border:none;border-radius:999px;padding:8px 14px;font-size:12px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.5);max-width:80vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.plus-btn{width:56px;height:56px;border-radius:50%;border:none;background:linear-gradient(135deg,#ff7a00,#22c55e);color:#fff;font-size:32px;font-weight:300;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 15px rgba(255,122,0,.4);transition:transform .15s}
+.plus-btn:active{transform:scale(.92)}
+.game-card{min-width:140px;height:140px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:15px;cursor:pointer;border:2px solid transparent;transition:transform .15s,border-color .15s;flex-shrink:0}
+.game-card:active{transform:scale(.96)}
+.game-card .ico{font-size:42px;line-height:1}
+.premium-badge{background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#000;font-size:10px;font-weight:900;padding:2px 8px;border-radius:999px}
+.pay-overlay{position:fixed;inset:0;z-index:400;background:rgba(2,6,23,.92);display:none;align-items:center;justify-content:center;padding:20px}
+.pay-card{background:#111827;border-radius:24px;padding:24px;max-width:400px;width:100%;border:1px solid #334155}
+</style>
+</head>
+<body>
+<script>
+  // Красное предупреждение полностью отключено
+  window.__rtkLoaded = true;
+</script>
+
+<header>
+  <button id="logoBtn" class="row" style="background:none;border:none;color:inherit;cursor:pointer;padding:0">
+    <div style="width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#ff7a00,#22c55e);display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff">R</div>
+    <b class="g" style="font-size:18px">runotoks</b>
+  </button>
+  <div class="row" style="gap:6px">
+    <button id="chatBtn" class="btn pri">💬 <span data-i18n="chat">Чат</span> <span id="unread" style="display:none;background:#f43f5e;border-radius:99px;padding:0 6px">0</span></button>
+    <button id="authBtn" class="btn" style="display:none">👤</button>
+    <button id="cartBtn" class="btn">🛒 <span id="cartCount">0</span></button>
+  </div>
+</header>
+
+<section id="pgFeed" class="page">
+  <div id="feedStories" class="stories nsb"></div>
+  <div id="feedList"></div>
+</section>
+
+<section id="pgShop" class="page" style="display:none">
+  <div id="sellBox" class="card" style="margin-bottom:16px;display:flex;flex-direction:column;gap:10px">
+    <b style="font-size:14px" data-i18n="sellTitle">Продажи / Объявления</b>
+    <div class="muted" data-i18n="sellDesc">Выставляйте товары. Простое объявление — $2/неделя, улучшенное — $5/мес, топ — $10/мес. Premium: до 10 объявлений бесплатно.</div>
+    <button id="btnSell" class="btn pri" data-i18n="sellBtn">+ Выставить объявление</button>
+  </div>
+  <div id="ownerProd" class="card" style="display:none;margin-bottom:16px;gap:8px;flex-direction:column">
+    <b style="font-size:12px;color:#94a3b8" data-i18n="addProduct">ДОБАВИТЬ ТОВАР</b>
+    <input id="pTitle" class="inp" placeholder="Название" data-i18n-ph="phTitle" />
+    <div class="row"><input id="pCat" class="inp" placeholder="Категория" data-i18n-ph="phCat" /><input id="pPrice" class="inp" type="number" placeholder="Цена" data-i18n-ph="phPrice" /></div>
+    <input id="pColors" class="inp" placeholder="Цвета через запятую" data-i18n-ph="phColors" />
+    <textarea id="pDesc" class="inp" rows="2" placeholder="Описание" data-i18n-ph="phDesc"></textarea>
+    <div class="row" style="gap:12px">
+      <button type="button" id="pImgsBtn" class="plus-btn" title="Добавить фото">+</button>
+      <span id="pImgsLabel" class="muted" data-i18n="photos">Фото</span>
+    </div>
+    <input id="pImgs" type="file" accept="image/*" multiple style="display:none" />
+    <button id="pAdd" class="btn pri" data-i18n="addBtn">+ Добавить товар</button>
+    <div id="pStatus" class="muted"></div>
+  </div>
+  <div id="cats" class="row nsb" style="overflow-x:auto;margin-bottom:12px"></div>
+  <div id="products" class="grid"></div>
+</section>
+
+<nav id="dock">
+  <button id="dShop" class="btn" data-i18n="shop">🛍 Покупки</button>
+  <button id="dFeed" class="btn pri" data-i18n="feed">🏠 Лента</button>
+  <button id="dPlus" class="circ" style="background:#fff;color:#0f172a;font-size:24px">+</button>
+  <button id="dSearch" class="circ" style="background:linear-gradient(135deg,#ff7a00,#22c55e);color:#09090b">🔍</button>
+  <button id="dProf" class="ring" style="border:none;cursor:pointer"><img id="dAva" class="av" width="38" height="38" src="https://ui-avatars.com/api/?name=R&background=1e293b&color=ffffff&size=128" alt="" /></button>
+</nav>
+
+<!-- Создание: пост / сторис -->
+<div id="create" class="ov" style="z-index:200;background:#000">
+  <div class="bar" style="background:#000">
+    <button id="crClose" class="btn">✕</button>
+    <b class="grow" id="crTitle" style="text-align:center" data-i18n="newPost">Новая публикация</b>
+    <button id="crPublish" class="btn pri" data-i18n="share">Поделиться</button>
+  </div>
+  <div id="crPrev" style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#0b0b0b;overflow:hidden">
+    <button type="button" id="crPick" class="plus-btn" style="width:90px;height:90px;font-size:48px">+</button>
+  </div>
+  <div style="padding:12px;display:flex;flex-direction:column;gap:8px;background:#000">
+    <input id="crFile" type="file" accept="image/*,video/*" style="display:none" />
+    <input id="crCaption" class="inp" placeholder="Подпись..." data-i18n-ph="phCaption" />
+    <div id="crStoryOpts" style="display:none;flex-direction:column;gap:8px">
+      <input id="crStoryText" class="inp" placeholder="Текст на сторис..." data-i18n-ph="phStoryText" />
+      <select id="crFilter" class="inp">
+        <option value="none" data-i18n="noFilter">Без фильтра</option>
+        <option value="brightness(1.22)">Яркость +</option>
+        <option value="contrast(1.35) saturate(1.2)">Контраст и сочность</option>
+        <option value="grayscale(100%) contrast(1.15)">Чёрно-белый</option>
+        <option value="sepia(0.55) saturate(1.3)">Тёплый закат</option>
+        <option value="hue-rotate(190deg) saturate(1.4)">Неон</option>
+      </select>
+      <select id="crMusic" class="inp">
+        <option value="" data-i18n="noMusic">Без музыки</option>
+        <option>🎵 Phonk Drift — Night Bass</option>
+        <option>🎵 Deep Chill — Midnight Walk</option>
+        <option>🎵 Hardtekk Pulse — Club Edit</option>
+        <option>🎵 Lo-Fi Beats — Rainy Window</option>
+        <option>🎵 Synthwave — Neon Nights</option>
+        <option>🎵 Trap Soul — Midnight Drive</option>
+      </select>
+      <div class="row">
+        <button type="button" id="crAudioBtn" class="plus-btn" style="width:44px;height:44px;font-size:22px">+</button>
+        <span class="muted" data-i18n="ownAudio">Своя музыка</span>
+      </div>
+      <input id="crAudio" type="file" accept="audio/*" style="display:none" />
+    </div>
+    <div id="crStatus" class="muted" style="color:#34d399"></div>
+  </div>
+  <div class="row" style="justify-content:center;gap:30px;padding:12px;background:#000;border-top:1px solid #1f2937">
+    <button id="crTabPost" class="btn pri" data-i18n="tabPost">ПУБЛИКАЦИЯ</button>
+    <button id="crTabStory" class="btn" data-i18n="tabStory">СТОРИС</button>
+  </div>
+</div>
+
+<!-- Поиск -->
+<div id="srch" class="ov" style="z-index:180">
+  <div class="bar"><button id="srClose" class="btn">←</button><input id="srInput" class="inp" placeholder="Поиск: имя или @username" data-i18n-ph="phSearch" /></div>
+  <div class="row" style="padding:8px 12px;border-bottom:1px solid #1f2937"><input id="srPhoneIn" class="inp" type="tel" placeholder="Найти по номеру телефона" data-i18n-ph="phPhoneSearch" /><button id="srPhoneBtn" class="btn pri">OK</button></div>
+  <div id="srPhoneRes" class="muted" style="padding:0 12px"></div>
+  <div id="srList" style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
+</div>
+
+<!-- Профиль -->
+<div id="prof" class="ov" style="z-index:190;overflow-y:auto">
+  <div class="bar" style="position:sticky;top:0;z-index:2"><button id="pfClose" class="btn">←</button><b id="pfHandle" class="grow trunc"></b></div>
+  <div style="padding:16px;max-width:560px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:14px">
+    <div class="row" style="gap:20px">
+      <span class="ring"><img id="pfAva" class="av" width="88" height="88" src="" alt="" /></span>
+      <div class="grow" style="display:grid;grid-template-columns:repeat(3,1fr);text-align:center">
+        <div><b id="pfPosts" style="font-size:18px">0</b><div class="muted" data-i18n="postsLabel">Посты</div></div>
+        <div id="pfFersBox" style="cursor:pointer"><b id="pfFers" style="font-size:18px">0</b><div class="muted" data-i18n="followersLabel">Подписчики</div></div>
+        <div id="pfFingBox" style="cursor:pointer"><b id="pfFing" style="font-size:18px">0</b><div class="muted" data-i18n="followingLabel">Подписки</div></div>
+      </div>
+    </div>
+    <div><b id="pfName" style="font-size:16px"></b><div id="pfPhone" class="muted"></div><div id="pfBio" style="font-size:13px;color:#cbd5e1;margin-top:4px"></div></div>
+    <div id="pfBtns" class="row" style="gap:8px"></div>
+    <div id="pfTabs" class="row" style="display:none;justify-content:space-around;border-top:1px solid #1f2937;border-bottom:1px solid #1f2937"></div>
+    <div id="pfGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px"></div>
+  </div>
+</div>
+
+<!-- Редактирование профиля (только имя, username, bio, телефон, фото, язык) -->
+<div id="edit" class="ov" style="z-index:195;overflow-y:auto">
+  <div class="bar"><button id="edClose" class="btn">←</button><b data-i18n="editProfile">Редактировать профиль</b></div>
+  <form id="edForm" style="padding:16px;max-width:520px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:10px">
+    <input id="edName" class="inp" placeholder="Имя" required data-i18n-ph="phName" />
+    <input id="edUser" class="inp" placeholder="@username" required data-i18n-ph="phUsername" />
+    <div class="muted" style="font-size:11px" data-i18n="usernameHint">Username — как тебя видят другие и по чему находят в поиске</div>
+    <input id="edPhone" class="inp" placeholder="Телефон +380... (по желанию)" type="tel" data-i18n-ph="phPhone" />
+    <textarea id="edBio" class="inp" rows="2" placeholder="О себе (по желанию)" data-i18n-ph="phBio"></textarea>
+    <div class="row">
+      <button type="button" id="edPhotoBtn" class="plus-btn" style="width:48px;height:48px;font-size:24px">+</button>
+      <span class="muted" data-i18n="changePhoto">Сменить фото</span>
+    </div>
+    <input id="edPhoto" type="file" accept="image/*" style="display:none" />
+    <select id="edLang" class="inp">
+      <option value="ru">Русский</option>
+      <option value="en">English</option>
+      <option value="uk">Українська</option>
+      <option value="es">Español</option>
+      <option value="de">Deutsch</option>
+      <option value="fr">Français</option>
+      <option value="pl">Polski</option>
+      <option value="tr">Türkçe</option>
+    </select>
+    <button class="btn pri" type="submit" data-i18n="save">Сохранить</button>
+    <div id="edStatus" class="muted" style="color:#34d399"></div>
+  </form>
+</div>
+
+<!-- Настройки (как в Instagram) -->
+<div id="settings" class="ov" style="z-index:196;overflow-y:auto">
+  <div class="bar"><button id="stClose" class="btn">←</button><b data-i18n="settingsTitle">Настройки</b></div>
+  <div style="padding:12px;max-width:520px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:8px">
+    <div class="li" id="stEditProf"><span>✏️</span><span class="grow" data-i18n="editProfile">Редактировать профиль</span><span>›</span></div>
+    <div class="li" id="stPremium"><span>⭐</span><span class="grow">Premium</span><span id="premStatus" class="premium-badge" style="display:none">ACTIVE</span><span>›</span></div>
+    <div class="li" id="stArchive"><span>🗄</span><span class="grow" data-i18n="archive">Архив</span><span>›</span></div>
+    <div class="li" id="stBlocked"><span>🚫</span><span class="grow" data-i18n="blocked">Заблокированные</span><span>›</span></div>
+    <div class="li" id="stCalls"><span>📞</span><span class="grow" data-i18n="calls">Звонки</span><span>›</span></div>
+    <div class="li" id="stLang"><span>🌐</span><span class="grow" data-i18n="language">Язык</span><span id="curLang" class="muted">Русский</span></div>
+    <div class="li" id="stLogout" style="color:#f87171"><span>🚪</span><span class="grow" data-i18n="logout">Выйти</span></div>
+  </div>
+</div>
+
+<!-- Архив / Заблокированные / Звонки (подстраницы настроек) -->
+<div id="setSub" class="ov" style="z-index:197;overflow-y:auto">
+  <div class="bar"><button id="ssClose" class="btn">←</button><b id="ssTitle" class="grow"></b></div>
+  <div id="ssBody" style="padding:12px;display:flex;flex-direction:column;gap:8px"></div>
+</div>
+
+<!-- Группа -->
+<div id="grp" class="ov" style="z-index:185">
+  <div class="bar"><button id="gpClose" class="btn">←</button><b class="grow" data-i18n="newGroup">Новая группа</b><button id="gpCreate" class="btn pri" data-i18n="create">Создать</button></div>
+  <div style="padding:12px;display:flex;flex-direction:column;gap:10px;flex:1;min-height:0">
+    <input id="gpName" class="inp" placeholder="Название группы" data-i18n-ph="phGroupName" />
+    <div id="gpUsers" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px"></div>
+  </div>
+</div>
+
+<!-- Сторис просмотр (Instagram-style sequential) -->
+<div id="story" class="ov" style="z-index:210;background:#020617;padding:14px">
+  <div class="row" style="gap:4px;margin-bottom:8px" id="stProgress"></div>
+  <div class="row"><div class="grow"><b id="stAuthor"></b><div id="stTime" class="muted" style="color:#34d399"></div></div><button id="stClose" class="btn">✕</button></div>
+  <div id="stMedia" style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;margin:10px 0;overflow:hidden;position:relative">
+    <div id="stTextOverlay" style="position:absolute;bottom:20%;left:10%;right:10%;text-align:center;font-size:22px;font-weight:800;text-shadow:0 2px 8px #000;pointer-events:none"></div>
+  </div>
+  <div class="row" style="justify-content:space-between;margin-bottom:8px"><span id="stStats" class="muted"></span><button id="stLike" class="btn" style="background:#e11d48;border:none">❤️</button></div>
+  <form id="stForm" class="row"><input id="stInput" class="inp" placeholder="Ответить..." data-i18n-ph="phReply" style="border-radius:999px" /><button class="btn pri">➤</button></form>
+</div>
+
+<!-- Звонок -->
+<div id="call" class="ov" style="z-index:300;background:#0b1120;align-items:center;justify-content:space-between">
+  <video id="cRemote" autoplay playsinline style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>
+  <div style="position:relative;z-index:2;text-align:center;margin-top:9vh;text-shadow:0 2px 8px #000">
+    <div id="cAva" style="margin-bottom:14px"><span class="ring"><img id="cAvaImg" class="av" width="130" height="130" src="" alt="" /></span></div>
+    <b id="cName" style="font-size:24px"></b>
+    <div id="cTimer" style="color:#34d399;font-weight:700;margin-top:4px">Соединение...</div>
+  </div>
+  <video id="cLocal" autoplay playsinline muted style="display:none;position:absolute;top:70px;right:14px;width:100px;height:140px;object-fit:cover;border-radius:16px;border:2px solid #fff;z-index:3;transform:scaleX(-1);background:#000"></video>
+  <div class="row" style="position:relative;z-index:2;gap:22px;margin-bottom:6vh">
+    <button id="cMute" class="cbtn">🎙</button>
+    <button id="cCam" class="cbtn">📷</button>
+    <button id="cEnd" class="cbtn" style="background:#dc2626">📞</button>
+  </div>
+</div>
+
+<!-- Входящий -->
+<div id="incoming" class="ov" style="z-index:310;background:rgba(2,6,23,.92);align-items:center;justify-content:center">
+  <div class="card" style="width:90%;max-width:360px;text-align:center">
+    <span class="ring"><img id="inAva" class="av" width="76" height="76" src="" alt="" /></span>
+    <div class="muted" style="color:#34d399;margin-top:10px" data-i18n="incomingCall">ВХОДЯЩИЙ ЗВОНОК</div>
+    <b id="inName" style="font-size:20px"></b>
+    <div class="row" style="margin-top:18px"><button id="inDecline" class="btn red grow" style="padding:12px">✕</button><button id="inAccept" class="btn grn grow" style="padding:12px">📞</button></div>
+  </div>
+</div>
+
+<!-- Мессенджер -->
+<div id="msgr" class="ov" style="z-index:100">
+  <div id="auth" style="flex:1;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at top,#1d4ed8,#0b1120 55%)">
+    <div class="card" style="width:100%;max-width:400px;text-align:center;padding:28px">
+      <h2 class="g" style="margin:0 0 8px">runotoks</h2>
+      <p class="muted" style="margin:0 0 20px;line-height:1.5" data-i18n="loginHint">Войдите через Google, чтобы общаться, подписываться, ставить лайки, звонить и заходить в рулетку.</p>
+      <button id="gLogin" class="btn" style="width:100%;padding:12px;background:#fff;color:#0f172a;font-size:14px">G Войти через Google</button>
+      <button id="authBack" class="btn" style="width:100%;margin-top:12px;background:none" data-i18n="backToSite">← На сайт</button>
+    </div>
+  </div>
+  <div id="app" style="display:none;flex:1;min-height:0;flex-direction:column">
+    <div class="bar">
+      <button id="exitBtn" class="btn">←</button>
+      <button id="myTop" class="ring" style="border:none;cursor:pointer"><img id="myAva" class="av" width="32" height="32" src="" alt="" /></button>
+      <div class="grow"></div>
+      <button id="tabChats" class="btn pri" data-i18n="chatTab">Чат</button>
+      <button id="tabRoul" class="btn" data-i18n="rouletteTab">🎲 Рулетка</button>
+      <button id="tabGames" class="btn" data-i18n="gamesTab">🎮 Игры</button>
+    </div>
+    <div id="chatsView">
+      <div id="side">
+        <div class="row" style="padding:10px 12px;border-bottom:1px solid #1f2937">
+          <button id="sideSearch" class="btn">🔍</button>
+          <button id="grpBtn" class="btn">👥</button>
+          <button id="aiBotBtn" class="btn" style="background:linear-gradient(90deg,#ff7a00,#22c55e);color:#09090b;border:none">🤖 AI</button>
+        </div>
+        <div id="chatList" style="flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:6px"></div>
+      </div>
+      <div id="pane">
+        <div class="bar">
+          <button id="backBtn" class="btn">←</button>
+          <div id="peerBox" class="row grow"><span class="muted" data-i18n="selectChat">Выберите диалог</span></div>
+          <button id="callBtn" class="btn" style="display:none;background:linear-gradient(90deg,#ff7a00,#22c55e);color:#09090b;border:none">📞</button>
+        </div>
+        <div id="msgs" style="flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px"></div>
+        <div id="composer" style="display:none;border-top:1px solid #1f2937;background:#111827">
+          <form id="msgForm" class="row" style="padding:8px 10px">
+            <button id="fontBtn" type="button" class="btn" style="color:#93c5fd">Aa</button>
+            <input id="msgInput" class="inp f0" placeholder="Сообщение..." data-i18n-ph="phMessage" style="border-radius:13px" />
+            <button class="btn pri">➤</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div id="gamesView" style="display:none;flex:1;overflow-y:auto;padding:16px">
+      <div class="card" style="max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px">
+        <b class="g" style="font-size:20px" data-i18n="gamesTitle">🎮 Игры</b>
+        <div class="muted" data-i18n="gamesHint">Листайте и выбирайте. Рекорды сохраняются.</div>
+        <div id="gamesScroll" class="nsb" style="display:flex;gap:12px;overflow-x:auto;padding-bottom:8px"></div>
+        <div id="recordsBox" class="muted" style="font-size:12px"></div>
+      </div>
+    </div>
+    <div id="roulView" style="display:none;flex:1;overflow-y:auto;padding:16px">
+      <div class="card" style="max-width:540px;margin:0 auto;display:flex;flex-direction:column;gap:12px">
+        <b class="g" style="font-size:18px" data-i18n="rouletteTitle">🎲 Рулетка</b>
+        <div id="rSetup" style="display:flex;flex-direction:column;gap:10px">
+          <div class="row"><button id="rmChat" class="btn pri grow">💬</button><button id="rmVoice" class="btn grow">🎙</button></div>
+          <div class="muted" data-i18n="yourAge">Ваш возраст</div>
+          <div class="chips" id="rMyAge">
+            <span class="chip" data-age="u18">до 18</span>
+            <span class="chip on" data-age="18-25">18–25</span>
+            <span class="chip" data-age="25+">25+</span>
+          </div>
+          <div class="muted" data-i18n="peerAge">Возраст собеседника</div>
+          <div class="chips" id="rPeerAge">
+            <span class="chip on" data-age="any">Любой</span>
+            <span class="chip" data-age="u18">до 18</span>
+            <span class="chip" data-age="18-25">18–25</span>
+            <span class="chip" data-age="25+">25+</span>
+          </div>
+          <div class="muted" data-i18n="yourGender">Ваш пол</div>
+          <div class="chips" id="rMyGender">
+            <span class="chip on" data-g="any">Не важно</span>
+            <span class="chip" data-g="m">♂ Муж</span>
+            <span class="chip" data-g="f">♀ Жен</span>
+          </div>
+          <div class="muted" data-i18n="peerGender">Пол собеседника</div>
+          <div class="chips" id="rPeerGender">
+            <span class="chip on" data-g="any">Любой</span>
+            <span class="chip" data-g="m">♂ Муж</span>
+            <span class="chip" data-g="f">♀ Жен</span>
+          </div>
+          <button id="rFind" class="btn" style="background:linear-gradient(90deg,#ff7a00,#22c55e);color:#09090b;border:none;padding:13px;font-size:14px" data-i18n="findPeer">Найти собеседника</button>
+        </div>
+        <div id="rSearch" class="muted" style="display:none;text-align:center;padding:20px">Ищем…<br /><br /><button id="rCancel" class="btn">Отмена</button> <button id="rBotBtn" class="btn">🤖 Бот</button></div>
+        <div id="rRoom" style="display:none;flex-direction:column;gap:10px">
+          <div id="rPeer" class="li" style="cursor:default"></div>
+          <div class="row"><button id="rTtt" class="btn grow">❌⭕</button><button id="rUno" class="btn grow">🃏</button></div>
+          <div id="rGame"></div>
+          <div id="roulMsgs" style="height:190px;overflow-y:auto;padding:10px;border-radius:16px;background:#0b1120;border:1px solid #1f2937;display:flex;flex-direction:column;gap:8px"></div>
+          <form id="roulForm" class="row"><input id="roulInput" class="inp" placeholder="Сообщение..." /><button class="btn pri">➤</button></form>
+          <div class="row"><button id="rNext" class="btn grow" style="padding:11px">⏭</button><button id="rStop" class="btn red">Выйти</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Игра на весь экран -->
+<div id="gfull" class="ov" style="z-index:260">
+  <div class="bar"><button id="gClose" class="btn">✕</button><b id="gTitle" class="grow"></b><span id="gInfo" class="muted"></span></div>
+  <div style="flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;align-items:center">
+    <div id="bGame" style="width:100%;max-width:520px"></div>
+    <div id="gbody" style="width:100%;max-width:520px"></div>
+  </div>
+</div>
+
+<!-- Комментарии -->
+<div id="csheet" class="ov" style="z-index:240;background:rgba(0,0,0,.6);justify-content:flex-end">
+  <div style="background:#111827;border-radius:22px 22px 0 0;height:75vh;display:flex;flex-direction:column">
+    <div class="bar" style="border-radius:22px 22px 0 0"><b class="grow" data-i18n="comments">Комментарии</b><button id="csClose" class="btn">✕</button></div>
+    <div id="csList" style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
+    <form id="csForm" class="row" style="padding:10px"><input id="csInput" class="inp" placeholder="Добавьте комментарий..." data-i18n-ph="phComment" /><button class="btn pri">➤</button></form>
+  </div>
+</div>
+
+<div id="flist" class="ov" style="z-index:198"><div class="bar"><button id="flClose" class="btn">←</button><b id="flTitle" class="grow"></b></div><div id="flBody" style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px"></div></div>
+<div id="mem" class="ov" style="z-index:197"><div class="bar"><button id="memClose" class="btn">←</button><b id="memTitle" class="grow"></b></div><div id="memBody" style="flex:1;overflow-y:auto;padding:14px"></div></div>
+<div id="toasts" style="position:fixed;top:68px;right:10px;z-index:500;display:flex;flex-direction:column;gap:6px;align-items:flex-end"></div>
+
+<!-- Товар (отдельная страница / хэш) -->
+<div id="pmodal" class="ov" style="z-index:160">
+  <div class="bar"><button id="pmClose" class="btn">←</button><b class="grow" data-i18n="product">Товар</b><button id="pmShare" class="btn">🔗</button></div>
+  <div id="pmBody" style="flex:1;overflow-y:auto;padding:14px;max-width:560px;width:100%;margin:0 auto"></div>
+</div>
+
+<!-- Пост на весь экран (лента как Instagram) -->
+<div id="pview" class="ov" style="z-index:215;background:#000">
+  <div class="bar" style="background:#000"><button id="pvClose" class="btn">←</button><div id="pvAuthor" class="grow row" style="cursor:pointer"></div></div>
+  <div style="flex:1;overflow-y:auto" id="pvScroll">
+    <div id="pvMedia" style="background:#000;display:flex;justify-content:center"></div>
+    <div id="pvBody" style="padding:12px;display:flex;flex-direction:column;gap:10px"></div>
+  </div>
+</div>
+
+<div id="pshare" class="ov" style="z-index:230">
+  <div class="bar"><button id="shClose" class="btn">←</button><b class="grow" data-i18n="send">Отправить</b></div>
+  <div id="shPrev" class="muted" style="padding:12px"></div>
+  <div id="shList" style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
+</div>
+
+<!-- Корзина -->
+<div id="cart" class="ov" style="z-index:150;background:rgba(2,6,23,.7);align-items:flex-end">
+  <div style="width:100%;max-width:440px;margin-left:auto;height:100%;background:#111827;display:flex;flex-direction:column">
+    <div class="bar"><b class="grow" data-i18n="cart">Корзина</b><button id="cartClose" class="btn">✕</button></div>
+    <div id="cartItems" style="flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px"></div>
+    <div style="padding:14px;border-top:1px solid #1f2937"><div class="row" style="justify-content:space-between;font-weight:800;margin-bottom:10px"><span data-i18n="total">Итого:</span><span id="cartTotal">0 грн</span></div><button id="checkout" class="btn pri" style="width:100%;padding:12px" data-i18n="checkout">Оформить заказ</button></div>
+  </div>
+</div>
+
+<!-- Оплата (полноэкранная) -->
+<div id="payOverlay" class="pay-overlay">
+  <div class="pay-card">
+    <b class="g" style="font-size:20px" id="payTitle">Оплата</b>
+    <div id="payDesc" class="muted" style="margin:12px 0;line-height:1.5"></div>
+    <div id="payPrice" style="font-size:28px;font-weight:900;margin:12px 0"></div>
+    <div class="muted" style="font-size:11px;margin-bottom:16px">Демо-оплата (локально). В реальном проекте подключите Stripe / LiqPay / Fondy.</div>
+    <button id="payConfirm" class="btn pri" style="width:100%;padding:14px;margin-bottom:8px">Оплатить</button>
+    <button id="payCancel" class="btn" style="width:100%">Отмена</button>
+  </div>
+</div>
+
+<!-- Меню сообщения -->
+<div id="mmenu" class="ov" style="z-index:400;background:rgba(2,6,23,.6);align-items:center;justify-content:center">
+  <div class="card" style="width:240px;display:flex;flex-direction:column;gap:8px">
+    <button id="mmEdit" class="btn">✏️ Редактировать</button>
+    <button id="mmDel" class="btn red">🗑 Удалить</button>
+    <button id="mmCancel" class="btn">Отмена</button>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, query, where, getDocs, addDoc, orderBy, onSnapshot, serverTimestamp, arrayUnion } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCP-HMyaFzNiDo4yXwYNmJk2QZineSPE5A",
+  authDomain: "runotoks-c05c2.firebaseapp.com",
+  projectId: "runotoks-c05c2",
+  storageBucket: "runotoks-c05c2.firebasestorage.app",
+  messagingSenderId: "257596088504",
+  appId: "1:257596088504:web:a0bcea77ee0e3c8849944d",
+  measurementId: "G-56VTDVLB2H"
+};
+const OWNER_EMAIL = ""; // впишите свой Google email
+const STORY_MS = 20 * 3600 * 1000;
+const AI_URL = "https://api.grok.x.ai/v1/chat"; // placeholder — замените на свой эндпоинт
+const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app), provider = new GoogleAuthProvider();
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const DEF = "https://ui-avatars.com/api/?name=R&background=1e293b&color=ffffff&size=128";
+const ls = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (_) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} } };
+const show = (id, v = true, d = "flex") => { $(id).style.display = v ? d : "none"; };
+const cleanUser = (u) => String(u || "").trim().toLowerCase().replace(/^@+/, "").replace(/[^a-z0-9_]/g, "");
+const fmtPrice = (n) => Number(n || 0).toLocaleString("ru-RU") + " грн";
+const readFile = (f) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+const packImg = (url, max = 1080) => new Promise((res) => {
+  const i = new Image();
+  i.onload = () => { const k = Math.min(1, max / Math.max(i.width, i.height)); const c = document.createElement("canvas"); c.width = i.width * k; c.height = i.height * k; c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); res(c.toDataURL("image/jpeg", 0.8)); };
+  i.onerror = () => res(url); i.src = url;
+});
+const rnd = (n) => Math.floor(Math.random() * n);
+const shuf = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+let me = null, prof = null, ownerUid = ls.get("rtk_owner", "");
+let users = [], chats = new Map(), blocked = new Set(), following = new Set(), followers = new Set();
+let posts = ls.get("rtk_posts", []), stories = ls.get("rtk_stories", []);
+let products = ls.get("rtk_products", []), cart = ls.get("rtk_cart", []), cat = "Все", cardSt = {};
+let activeChat = null, peer = null, unsubMsgs = null, unsubRoul = null, roulPeer = null, roulChat = null;
+let fontIdx = 0, createMode = "post", draft = null, activeStory = null, menuMsg = null;
+let storyQueue = [], storyIdx = 0, storyTimer = null;
+let isPremium = ls.get("rtk_premium", false);
+let musicDownloads = ls.get("rtk_music_dl", { day: new Date().toDateString(), count: 0 });
+const isOwner = () => !!me && (OWNER_EMAIL ? (me.email || "").toLowerCase() === OWNER_EMAIL.toLowerCase() : ownerUid === me.uid);
+const FONTS = [["Обычный", "f0"], ["Жирный", "f1"], ["Курсив", "f2"], ["Моно", "f3"], ["Подчёрк.", "f4"], ["Классика", "f5"], ["Рукописн.", "f6"], ["Округлый", "f7"]];
+const pairId = (a, b) => [a, b].sort().join("_");
+const findUser = (uid) => users.find((u) => u.uid === uid);
+/* ---------- i18n ---------- */
+const I18N = {
+  ru: {
+    chat: "Чат", shop: "Покупки", feed: "Лента", newPost: "Новая публикация", share: "Поделиться",
+    tabPost: "ПУБЛИКАЦИЯ", tabStory: "СТОРИС", postsLabel: "Посты", followersLabel: "Подписчики", followingLabel: "Подписки",
+    settingsTitle: "Настройки", editProfile: "Редактировать профиль", archive: "Архив", blocked: "Заблокированные",
+    calls: "Звонки", language: "Язык", logout: "Выйти", save: "Сохранить", cart: "Корзина", total: "Итого:",
+    checkout: "Оформить заказ", comments: "Комментарии", product: "Товар", send: "Отправить",
+    chatTab: "Чат", rouletteTab: "🎲 Рулетка", gamesTab: "🎮 Игры", gamesTitle: "🎮 Игры",
+    gamesHint: "Листайте и выбирайте. Рекорды сохраняются.", rouletteTitle: "🎲 Рулетка",
+    yourAge: "Ваш возраст", peerAge: "Возраст собеседника", yourGender: "Ваш пол", peerGender: "Пол собеседника",
+    findPeer: "Найти собеседника", selectChat: "Выберите диалог", loginHint: "Войдите через Google, чтобы общаться, подписываться, ставить лайки, звонить и заходить в рулетку.",
+    backToSite: "← На сайт", sellTitle: "Продажи / Объявления", sellDesc: "Выставляйте товары. Простое — $2/неделя, улучшенное — $5/мес, топ — $10/мес. Premium: до 10 объявлений бесплатно.",
+    sellBtn: "+ Выставить объявление", addProduct: "ДОБАВИТЬ ТОВАР", addBtn: "+ Добавить товар", photos: "Фото",
+    noFilter: "Без фильтра", noMusic: "Без музыки", ownAudio: "Своя музыка", changePhoto: "Сменить фото",
+    usernameHint: "Username — как тебя видят другие и по чему находят в поиске", incomingCall: "ВХОДЯЩИЙ ЗВОНОК",
+    newGroup: "Новая группа", create: "Создать"
+  },
+  en: {
+    chat: "Chat", shop: "Shop", feed: "Feed", newPost: "New post", share: "Share",
+    tabPost: "POST", tabStory: "STORY", postsLabel: "Posts", followersLabel: "Followers", followingLabel: "Following",
+    settingsTitle: "Settings", editProfile: "Edit profile", archive: "Archive", blocked: "Blocked",
+    calls: "Calls", language: "Language", logout: "Log out", save: "Save", cart: "Cart", total: "Total:",
+    checkout: "Checkout", comments: "Comments", product: "Product", send: "Send",
+    chatTab: "Chat", rouletteTab: "🎲 Roulette", gamesTab: "🎮 Games", gamesTitle: "🎮 Games",
+    gamesHint: "Scroll and choose. Records are saved.", rouletteTitle: "🎲 Roulette",
+    yourAge: "Your age", peerAge: "Peer age", yourGender: "Your gender", peerGender: "Peer gender",
+    findPeer: "Find peer", selectChat: "Select a chat", loginHint: "Sign in with Google to chat, follow, like, call and use roulette.",
+    backToSite: "← Back to site", sellTitle: "Sales / Ads", sellDesc: "Post products. Basic $2/week, better $5/mo, top $10/mo. Premium: up to 10 free ads.",
+    sellBtn: "+ Post ad", addProduct: "ADD PRODUCT", addBtn: "+ Add product", photos: "Photos",
+    noFilter: "No filter", noMusic: "No music", ownAudio: "Own audio", changePhoto: "Change photo",
+    usernameHint: "Username is how others see you and find you in search", incomingCall: "INCOMING CALL",
+    newGroup: "New group", create: "Create"
+  },
+  uk: {
+    chat: "Чат", shop: "Покупки", feed: "Стрічка", newPost: "Нова публікація", share: "Поділитися",
+    tabPost: "ПУБЛІКАЦІЯ", tabStory: "СТОРІС", postsLabel: "Дописи", followersLabel: "Підписники", followingLabel: "Підписки",
+    settingsTitle: "Налаштування", editProfile: "Редагувати профіль", archive: "Архів", blocked: "Заблоковані",
+    calls: "Дзвінки", language: "Мова", logout: "Вийти", save: "Зберегти", cart: "Кошик", total: "Разом:",
+    checkout: "Оформити", comments: "Коментарі", product: "Товар", send: "Надіслати",
+    chatTab: "Чат", rouletteTab: "🎲 Рулетка", gamesTab: "🎮 Ігри", gamesTitle: "🎮 Ігри",
+    gamesHint: "Гортайте і обирайте. Рекорди зберігаються.", rouletteTitle: "🎲 Рулетка",
+    yourAge: "Ваш вік", peerAge: "Вік співрозмовника", yourGender: "Ваша стать", peerGender: "Стать співрозмовника",
+    findPeer: "Знайти співрозмовника", selectChat: "Оберіть діалог", loginHint: "Увійдіть через Google, щоб спілкуватися, підписуватися, ставити лайки, дзвонити і заходити в рулетку.",
+    backToSite: "← На сайт", sellTitle: "Продажі / Оголошення", sellDesc: "Виставляйте товари. Просте — $2/тиждень, краще — $5/міс, топ — $10/міс. Premium: до 10 оголошень безкоштовно.",
+    sellBtn: "+ Виставити оголошення", addProduct: "ДОДАТИ ТОВАР", addBtn: "+ Додати товар", photos: "Фото",
+    noFilter: "Без фільтра", noMusic: "Без музики", ownAudio: "Своя музика", changePhoto: "Змінити фото",
+    usernameHint: "Username — як тебе бачать інші і за чим знаходять у пошуку", incomingCall: "ВХІДНИЙ ДЗВІНОК",
+    newGroup: "Нова група", create: "Створити"
+  }
+};
+
+function applyI18n(lang) {
+  const d = I18N[lang] || I18N.ru;
+  document.querySelectorAll("[data-i18n]").forEach((el) => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; });
+  document.querySelectorAll("[data-i18n-ph]").forEach((el) => { if (d[el.dataset.i18nPh]) el.placeholder = d[el.dataset.i18nPh]; });
+  const names = { ru: "Русский", en: "English", uk: "Українська", es: "Español", de: "Deutsch", fr: "Français", pl: "Polski", tr: "Türkçe" };
+  if ($("curLang")) $("curLang").textContent = names[lang] || lang;
+  ls.set("rtk_lang", lang);
+  document.documentElement.lang = lang;
+}
+
+/* ---------- Premium ---------- */
+function checkPremium() {
+  const exp = ls.get("rtk_premium_exp", 0);
+  isPremium = exp > Date.now();
+  ls.set("rtk_premium", isPremium);
+  if ($("premStatus")) $("premStatus").style.display = isPremium ? "inline" : "none";
+  return isPremium;
+}
+function openPay(title, desc, priceUsd, onSuccess) {
+  $("payTitle").textContent = title;
+  $("payDesc").textContent = desc;
+  $("payPrice").textContent = "$" + priceUsd;
+  show("payOverlay", true, "flex");
+  $("payConfirm").onclick = () => {
+    show("payOverlay", false);
+    onSuccess && onSuccess();
+    toast("Оплата прошла (демо) ✓");
+  };
+  $("payCancel").onclick = () => show("payOverlay", false);
+}
+
+/* ---------- Навигация ---------- */
+function setPage(p) {
+  const shop = p === "shop";
+  show("pgFeed", !shop, "block"); show("pgShop", shop, "block");
+  $("dShop").classList.toggle("pri", shop); $("dFeed").classList.toggle("pri", !shop);
+  scrollTo({ top: 0 });
+  if (shop) renderShop();
+  if (location.hash.startsWith("#/product/")) location.hash = "";
+}
+$("dShop").onclick = () => setPage("shop");
+$("dFeed").onclick = () => setPage("feed");
+$("logoBtn").onclick = () => setPage("feed");
+
+/* ---------- Hash routing для товаров (SEO-friendly) ---------- */
+function handleHash() {
+  const h = location.hash || "";
+  if (h.startsWith("#/product/")) {
+    const id = h.replace("#/product/", "");
+    openProduct(id);
+  }
+}
+window.addEventListener("hashchange", handleHash);
+
+/* ---------- Лента ---------- */
+function renderFeed() {
+  $("feedList").innerHTML = posts.length ? posts.map(postCard).join("") : `<div class="empty">Лента пуста. Нажмите «+», чтобы опубликовать первый пост.</div>`;
+  observePosts();
+}
+function postCard(p) {
+  const likes = p.likes || [], cm = p.comments || [], liked = me && likes.includes(me.uid);
+  const media = p.mediaType === "video" ? `<video class="m" src="${p.mediaData}" controls playsinline></video>` : p.mediaData ? `<img class="m" src="${p.mediaData}" alt="" />` : "";
+  const canFollow = me && p.authorUid && p.authorUid !== me.uid;
+  const canDel = me && (isOwner() || p.authorUid === me.uid);
+  return `<article class="card post" data-pid="${p.id}">
+    <div class="row" style="justify-content:space-between;position:relative">
+      <div class="row" data-a="prof" data-id="${p.authorUid || ""}" style="cursor:pointer"><b class="g">${esc(p.author || "Автор")}</b><span class="muted">${esc(p.createdAtLabel || "")}</span></div>
+      <div class="row">${canFollow ? `<button class="btn" data-a="dm" data-id="${p.authorUid}">✉</button>` : ""}${canFollow ? `<button class="btn ${following.has(p.authorUid) ? "" : "pri"}" data-a="follow" data-id="${p.authorUid}">${following.has(p.authorUid) ? "Вы подписаны" : "+ Подписаться"}</button>` : ""}
+      ${canDel ? `<button class="btn" data-a="pmenu" data-id="${p.id}">⋮</button><div class="menu" id="pm_${p.id}"><button class="btn red" data-a="delpost" data-id="${p.id}">🗑 Удалить</button></div>` : ""}</div>
+    </div>
+    ${p.caption ? `<div style="font-size:14px">${esc(p.caption)}</div>` : ""}${media ? `<div data-a="post" data-id="${p.id}" style="cursor:pointer">${media}</div>` : ""}
+    <div class="row" style="gap:4px">
+      <button class="btn act" data-a="like" data-id="${p.id}">${liked ? "❤️" : "🤍"} ${likes.length || ""}</button>
+      <button class="btn act" data-a="comments" data-id="${p.id}">💬 ${cm.length || ""}</button>
+      <button class="btn act" data-a="send" data-id="${p.id}">➤</button>
+      <span class="muted grow" style="text-align:right" data-views="${p.id}">👁 ${(p.views || []).length}</span>
+    </div>
+  </article>`;
+}
+const savePosts = () => ls.set("rtk_posts", posts.slice(0, 40).map((p) => ({ ...p, mediaData: p.mediaData && p.mediaData.length < 200000 ? p.mediaData : "" })));
+function needAuth() { if (!me) { openMsgr(); return true; } return false; }
+
+/* ---------- Действия ---------- */
+const A = {
+  prof: (id) => id && openProfile(id),
+  follow: (id) => !needAuth() && toggleFollow(id).then(() => { renderFeed(); }),
+  pmenu: (id) => { document.querySelectorAll(".menu").forEach((m) => { if (m.id !== "pm_" + id) m.style.display = "none"; }); const m = $("pm_" + id); if (m) m.style.display = m.style.display === "block" ? "none" : "block"; },
+  delpost: async (id) => { const i = posts.findIndex((p) => p.id === id); if (i < 0) return; const [p] = posts.splice(i, 1); toArchive("post", p); savePosts(); renderFeed(); if (p.fid) await deleteDoc(doc(db, "posts", p.fid)).catch(() => {}); },
+  like: async (id) => {
+    if (needAuth()) return; const p = posts.find((x) => x.id === id); if (!p) return;
+    const l = p.likes || []; p.likes = l.includes(me.uid) ? l.filter((x) => x !== me.uid) : [...l, me.uid];
+    savePosts(); renderFeed(); if (p.fid) updateDoc(doc(db, "posts", p.fid), { likes: p.likes }).catch(() => {});
+  },
+  story: (id) => openStoryQueue(id),
+  cat: (id) => { cat = id; renderShop(); },
+  color: (id, t) => { (cardSt[id] = cardSt[id] || {}).c = +t.dataset.i; renderShop(); },
+  addcart: (id) => {
+    const p = products.find((x) => String(x.id) === id); if (!p) return;
+    const v = p.variants[(cardSt[id] || {}).c || 0] || "Стандарт", key = id + "_" + v, ex = cart.find((c) => c.key === key);
+    if (ex) ex.qty++; else cart.push({ key, title: p.title, price: p.price, image: p.images[0], variant: v, qty: 1 });
+    ls.set("rtk_cart", cart); renderCart(); show("cart");
+  },
+  delprod: (id) => { if (!isOwner() && !isPremium) return; toArchive("product", products.find((p) => String(p.id) === id)); products = products.filter((p) => String(p.id) !== id); ls.set("rtk_products", products); renderShop(); },
+  post: (id) => openPostView(id),
+  comments: (id) => { csId = id; renderSheet(); show("csheet"); },
+  dm: (id) => { if (needAuth()) return; const u = findUser(id); if (u) { openMsgr(); openChat(u); } },
+  send: (id) => { const p = posts.find((x) => x.id === id); if (p) shareTo(`Пост от ${p.author}: ${p.caption || "(медиапост)"}`); },
+  sendprod: (id) => { const p = products.find((x) => String(x.id) === id); if (p) shareTo(`Товар: ${p.title} — ${fmtPrice(p.price)}. ${p.desc}`); },
+  pm: (id) => { location.hash = "#/product/" + id; }
+};
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-a]");
+  if (!t) { document.querySelectorAll(".menu").forEach((m) => (m.style.display = "none")); return; }
+  e.stopPropagation(); A[t.dataset.a]?.(t.dataset.id, t, e);
+});
+
+/* ---------- Сторис (Instagram-style) ---------- */
+const fmtLeft = (t) => { const s = Math.max(0, Math.floor((t + STORY_MS - Date.now()) / 1000)); return `${Math.floor(s / 3600)}ч ${Math.floor((s % 3600) / 60)}м`; };
+function rotateStories() {
+  stories.filter((s) => s.createdAt + STORY_MS <= Date.now()).forEach((s) => toArchive("story", s));
+  const n = stories.filter((s) => s.createdAt + STORY_MS > Date.now());
+  if (n.length !== stories.length) { stories = n; ls.set("rtk_stories", stories); }
+}
+function renderStories() {
+  rotateStories();
+  const myStories = me ? stories.filter((s) => s.authorUid === me.uid) : [];
+  const followedStories = stories.filter((s) => me && following.has(s.authorUid) && s.authorUid !== me.uid);
+  const others = stories.filter((s) => !me || (s.authorUid !== me.uid && !following.has(s.authorUid)));
+  const ordered = [...myStories, ...followedStories, ...others];
+  const seen = new Set(ls.get("rtk_seen_stories", []));
+  $("feedStories").innerHTML = ordered.map((s) => {
+    const isSeen = seen.has(s.id);
+    return `<div class="st ${isSeen ? "seen" : ""}" data-a="story" data-id="${s.id}">
+      <span class="ring"><img class="av" width="54" height="54" src="${s.authorAvatar || DEF}" alt="" /></span>
+      <span class="trunc g" style="max-width:64px">${esc(s.authorName || "User")}</span>
+    </div>`;
+  }).join("");
+}
+function openStoryQueue(startId) {
+  const myStories = me ? stories.filter((s) => s.authorUid === me.uid) : [];
+  const followed = stories.filter((s) => me && following.has(s.authorUid) && s.authorUid !== me.uid);
+  const others = stories.filter((s) => !me || (s.authorUid !== me.uid && !following.has(s.authorUid)));
+  storyQueue = [...myStories, ...followed, ...others];
+  storyIdx = Math.max(0, storyQueue.findIndex((s) => s.id === startId));
+  if (storyIdx < 0) storyIdx = 0;
+  showStoryAt(storyIdx);
+}
+function showStoryAt(idx) {
+  if (idx < 0 || idx >= storyQueue.length) { closeStory(); return; }
+  storyIdx = idx;
+  const s = storyQueue[idx];
+  activeStory = s;
+  // progress bars
+  $("stProgress").innerHTML = storyQueue.map((_, i) => `<div style="flex:1;height:3px;border-radius:2px;background:${i < idx ? "#fff" : i === idx ? "rgba(255,255,255,.9)" : "rgba(255,255,255,.3)"}"></div>`).join("");
+  $("stAuthor").textContent = s.authorName + (s.music ? " • " + s.music : "");
+  $("stTime").textContent = fmtLeft(s.createdAt);
+  $("stTextOverlay").textContent = s.text || "";
+  const media = s.mediaType === "video"
+    ? `<video src="${s.mediaData}" autoplay playsinline style="max-width:100%;max-height:70vh;object-fit:contain;filter:${s.filter || "none"}"></video>`
+    : `<img src="${s.mediaData}" style="max-width:100%;max-height:70vh;object-fit:contain;filter:${s.filter || "none"}" alt="" />`;
+  $("stMedia").innerHTML = media + `<div id="stTextOverlay" style="position:absolute;bottom:20%;left:10%;right:10%;text-align:center;font-size:22px;font-weight:800;text-shadow:0 2px 8px #000;pointer-events:none">${esc(s.text || "")}</div>`;
+  // mark seen + brighten current
+  const seen = new Set(ls.get("rtk_seen_stories", []));
+  seen.add(s.id);
+  ls.set("rtk_seen_stories", [...seen].slice(-200));
+  document.querySelectorAll(".st").forEach((el) => {
+    el.classList.toggle("active", el.dataset.id === s.id);
+    el.classList.toggle("seen", seen.has(el.dataset.id));
+  });
+  show("story");
+  clearTimeout(storyTimer);
+  storyTimer = setTimeout(() => showStoryAt(idx + 1), 5000);
+  // click left/right
+  $("stMedia").onclick = (e) => {
+    const r = $("stMedia").getBoundingClientRect();
+    if (e.clientX < r.left + r.width / 3) showStoryAt(idx - 1);
+    else showStoryAt(idx + 1);
+  };
+}
+function closeStory() {
+  clearTimeout(storyTimer);
+  show("story", false);
+  activeStory = null;
+  renderStories();
+}
+$("stClose").onclick = closeStory;
+
+/* ---------- Игры ---------- */
+const GAME_LIST = [
+  { id: "ttt", name: "Крестики-нолики", ico: "❌⭕", color: "linear-gradient(135deg,#3b82f6,#1d4ed8)" },
+  { id: "uno", name: "UNO", ico: "🃏", color: "linear-gradient(135deg,#ef4444,#b91c1c)" },
+  { id: "domino", name: "Домино", ico: "⚫", color: "linear-gradient(135deg,#64748b,#334155)" },
+  { id: "durak", name: "Дурак", ico: "♠", color: "linear-gradient(135deg,#22c55e,#15803d)" },
+  { id: "tetris", name: "Тетрис", ico: "🧱", color: "linear-gradient(135deg,#a855f7,#7c3aed)" },
+  { id: "snake", name: "Змейка", ico: "🐍", color: "linear-gradient(135deg,#84cc16,#4d7c0f)" },
+  { id: "memory", name: "Память", ico: "🧩", color: "linear-gradient(135deg,#f59e0b,#d97706)" },
+  { id: "aim", name: "Меткость", ico: "🎯", color: "linear-gradient(135deg,#ec4899,#be185d)" },
+  { id: "react", name: "Реакция", ico: "⚡", color: "linear-gradient(135deg,#06b6d4,#0e7490)" },
+  { id: "dice", name: "Кубики", ico: "🎲", color: "linear-gradient(135deg,#f97316,#c2410c)" },
+  { id: "football", name: "Футбол", ico: "⚽", color: "linear-gradient(135deg,#22c55e,#166534)" },
+  { id: "race", name: "Гонки", ico: "🏎", color: "linear-gradient(135deg,#ef4444,#991b1b)" },
+  { id: "iq", name: "IQ-тест", ico: "🧠", color: "linear-gradient(135deg,#8b5cf6,#5b21b6)" },
+  { id: "ai", name: "ИИ-анализ", ico: "🤖", color: "linear-gradient(135deg,#ff7a00,#22c55e)" }
+];
+function renderGames() {
+  $("gamesScroll").innerHTML = GAME_LIST.map((g) => `
+    <div class="game-card" data-game="${g.id}" style="background:${g.color}">
+      <div class="ico">${g.ico}</div>
+      <div>${g.name}</div>
+    </div>`).join("");
+  $("gamesScroll").querySelectorAll("[data-game]").forEach((el) => {
+    el.onclick = () => openGame(el.dataset.game);
+  });
+  const stats = ls.get("rtk_stats", {});
+  const rec = Object.entries(stats).filter(([, v]) => v.best != null).map(([k, v]) => `${k}: ${v.best}`).join(" • ");
+  $("recordsBox").textContent = rec ? "Рекорды: " + rec : "Рекордов пока нет — сыграйте!";
+}
+function openGame(id) {
+  const g = GAME_LIST.find((x) => x.id === id);
+  if (!g) return;
+  $("gTitle").textContent = g.name;
+  $("gbody").innerHTML = "";
+  $("bGame").innerHTML = "";
+  show("gfull");
+  if (id === "iq") gIQ($("gbody"));
+  else if (id === "football") gFootball($("gbody"));
+  else if (id === "race") gRace($("gbody"));
+  else if (id === "ai") gAI($("gbody"));
+  else $("gbody").innerHTML = `<div class="card" style="text-align:center;padding:40px"><b>${g.ico} ${g.name}</b><div class="muted" style="margin-top:12px">Игра загружается… (полная логика уже есть в оригинале для части игр)</div><button class="btn pri" style="margin-top:16px" onclick="document.getElementById('gClose').click()">Закрыть</button></div>`;
+}
+$("gClose").onclick = () => { show("gfull", false); };
+
+function addStat(game, data) {
+  const s = ls.get("rtk_stats", {});
+  const cur = s[game] || { plays: 0, wins: 0, best: 0 };
+  cur.plays++;
+  if (data.win) cur.wins++;
+  if (data.score != null && data.score > (cur.best || 0)) cur.best = data.score;
+  Object.assign(cur, data.extra || {});
+  s[game] = cur;
+  ls.set("rtk_stats", s);
+}
+
+/* Простые новые игры */
+function gFootball(box) {
+  let score = 0, time = 30, ballX = 150, ballY = 200, vx = 0, vy = 0, goal = false;
+  box.innerHTML = `<canvas id="fbC" width="300" height="400" style="width:100%;max-width:340px;background:#166534;border-radius:16px;display:block;margin:0 auto;touch-action:none"></canvas>
+    <div id="fbS" class="muted" style="text-align:center;margin:8px">Голы: 0 • Время: 30</div>
+    <div class="muted" style="text-align:center">Тапай по мячу, чтобы бить в ворота</div>`;
+  const c = $("fbC").getContext("2d");
+  const draw = () => {
+    c.fillStyle = "#166534"; c.fillRect(0, 0, 300, 400);
+    c.strokeStyle = "#fff"; c.lineWidth = 3; c.strokeRect(80, 10, 140, 50); // goal
+    c.beginPath(); c.arc(ballX, ballY, 14, 0, 7); c.fillStyle = "#fff"; c.fill();
+    c.fillStyle = "#000"; c.font = "12px sans-serif"; c.fillText("⚽", ballX - 8, ballY + 5);
+  };
+  const loop = setInterval(() => {
+    if (time <= 0) { clearInterval(loop); addStat("football", { win: score >= 3, score }); $("fbS").textContent = `Финиш! Голы: ${score}`; return; }
+    time -= 0.05; ballX += vx; ballY += vy; vy += 0.3; vx *= 0.98;
+    if (ballY > 380) { ballY = 380; vy = 0; vx = 0; }
+    if (ballY < 60 && ballX > 80 && ballX < 220 && vy < 0) { score++; ballY = 200; ballX = 150; vx = 0; vy = 0; }
+    if (ballX < 14 || ballX > 286) vx *= -0.7;
+    $("fbS").textContent = `Голы: ${score} • Время: ${Math.ceil(time)}`;
+    draw();
+  }, 50);
+  $("fbC").onpointerdown = (e) => {
+    const r = $("fbC").getBoundingClientRect();
+    const x = (e.clientX - r.left) * (300 / r.width), y = (e.clientY - r.top) * (400 / r.height);
+    const dx = x - ballX, dy = y - ballY, d = Math.hypot(dx, dy) || 1;
+    if (d < 40) { vx = (dx / d) * -8; vy = (dy / d) * -10; }
+  };
+  gClean = [() => clearInterval(loop)];
+}
+function gRace(box) {
+  let dist = 0, speed = 2, lane = 1, over = false;
+  box.innerHTML = `<canvas id="rcC" width="300" height="400" style="width:100%;max-width:340px;background:#1e293b;border-radius:16px;display:block;margin:0 auto"></canvas>
+    <div id="rcS" class="muted" style="text-align:center;margin:8px">Дистанция: 0</div>
+    <div class="row" style="justify-content:center;gap:20px"><button class="btn" id="rcL">◀</button><button class="btn" id="rcR">▶</button></div>`;
+  const c = $("rcC").getContext("2d");
+  const cars = [];
+  const loop = setInterval(() => {
+    if (over) return;
+    dist += speed; speed = Math.min(8, 2 + dist / 500);
+    if (Math.random() < 0.03) cars.push({ x: [50, 150, 250][rnd(3)], y: -40 });
+    cars.forEach((car) => { car.y += speed + 2; });
+    for (let i = cars.length - 1; i >= 0; i--) {
+      if (cars[i].y > 420) cars.splice(i, 1);
+      else if (Math.abs(cars[i].x - [50, 150, 250][lane]) < 30 && cars[i].y > 300 && cars[i].y < 370) {
+        over = true; addStat("race", { win: dist > 2000, score: Math.floor(dist) });
+        $("rcS").textContent = `Авария! Дистанция: ${Math.floor(dist)}`;
+      }
+    }
+    c.fillStyle = "#1e293b"; c.fillRect(0, 0, 300, 400);
+    c.strokeStyle = "#475569"; c.setLineDash([20, 20]); c.beginPath(); c.moveTo(100, 0); c.lineTo(100, 400); c.moveTo(200, 0); c.lineTo(200, 400); c.stroke(); c.setLineDash([]);
+    c.fillStyle = "#22c55e"; c.fillRect([50, 150, 250][lane] - 18, 320, 36, 50);
+    cars.forEach((car) => { c.fillStyle = "#ef4444"; c.fillRect(car.x - 18, car.y, 36, 50); });
+    $("rcS").textContent = `Дистанция: ${Math.floor(dist)}`;
+  }, 30);
+  $("rcL").onclick = () => { if (lane > 0) lane--; };
+  $("rcR").onclick = () => { if (lane < 2) lane++; };
+  gClean = [() => clearInterval(loop)];
+}
+
+/* Полноценный IQ-тест */
+const IQQ = [
+  ["Продолжите ряд: 2, 4, 8, 16, …", ["24", "30", "32", "36"], 2, "num"],
+  ["Продолжите ряд: 1, 1, 2, 3, 5, 8, …", ["10", "11", "12", "13"], 3, "num"],
+  ["Продолжите ряд: 3, 6, 11, 18, 27, …", ["36", "38", "40", "42"], 1, "num"],
+  ["Найдите лишнее слово", ["Яблоко", "Груша", "Морковь", "Слива"], 2, "verbal"],
+  ["Книга относится к чтению, как нож к …", ["резанию", "остроте", "кухне", "металлу"], 0, "verbal"],
+  ["Все розы — цветы. Некоторые цветы быстро вянут. Верно ли, что…", ["все розы быстро вянут", "некоторые розы могут быстро вянуть", "ни одна роза не вянет", "цветы — не розы"], 1, "logic"],
+  ["5 станков делают 5 деталей за 5 минут. За сколько минут 100 станков сделают 100 деталей?", ["5", "20", "50", "100"], 0, "logic"],
+  ["Продолжите ряд: 7, 10, 8, 11, 9, 12, …", ["10", "13", "9", "14"], 0, "num"],
+  ["Сколько всего квадратов на сетке 2×2 (включая большой)?", ["4", "5", "6", "8"], 1, "spatial"],
+  ["Что тяжелее: килограмм пуха или килограмм железа?", ["пух", "железо", "одинаково", "зависит от объёма"], 2, "logic"],
+  ["Продолжите ряд: 1, 4, 9, 16, 25, …", ["30", "34", "36", "49"], 2, "num"],
+  ["Отец старше сына в 3 раза, вместе им 48 лет. Сколько лет сыну?", ["10", "12", "16", "18"], 1, "word"],
+  ["Если 3 кошки ловят 3 мышей за 3 минуты, сколько кошек нужно, чтобы поймать 100 мышей за 100 минут?", ["3", "100", "33", "1"], 0, "logic"],
+  ["Какое число должно быть вместо ?: 2, 6, 12, 20, 30, ?", ["40", "42", "44", "36"], 1, "num"],
+  ["Найдите лишнее", ["Круг", "Квадрат", "Треугольник", "Куб"], 3, "spatial"],
+  ["Аналогия: День → Ночь, как Лето → ?", ["Жара", "Зима", "Осень", "Весна"], 1, "verbal"],
+  ["Сколько раз можно вычесть 3 из 30?", ["10", "1", "9", "30"], 1, "logic"],
+  ["Продолжите: А, В, Г, Д, Е, ?", ["Ж", "З", "Ё", "И"], 0, "verbal"],
+  ["Если все А — Б, а некоторые Б — В, то:", ["все А — В", "некоторые А могут быть В", "ни одно А не В", "все В — А"], 1, "logic"],
+  ["Чему равно 2 + 2 × 2?", ["6", "8", "4", "10"], 0, "num"]
+];
+function gIQ(box) {
+  let age = prompt("Ваш возраст (для нормы IQ):", "20") || 20;
+  age = Math.max(10, Math.min(90, +age || 20));
+  let i = 0, ok = 0; const t0 = Date.now(), cat = {};
+  const step = () => {
+    if (i >= IQQ.length) {
+      const secs = Math.round((Date.now() - t0) / 1000);
+      let base = 75 + ok * 4.2;
+      if (secs < 300) base += 6; else if (secs < 480) base += 3;
+      if (age < 16) base -= 3; else if (age > 50) base -= 2;
+      const iq = Math.round(Math.min(145, Math.max(70, base)));
+      addStat("iq", { win: true, score: iq, extra: { iqCorrect: ok, iqSecs: secs, iqAge: age, iqCat: cat } });
+      box.innerHTML = `<div class="card" style="text-align:center">
+        <div class="muted">Ориентировочный IQ (с учётом возраста ${age} и времени ${secs} с)</div>
+        <div class="g" style="font-size:56px;font-weight:900">${iq}</div>
+        <div class="muted">Верно ${ok} из ${IQQ.length}</div>
+        <div style="margin-top:12px;font-size:13px;text-align:left;line-height:1.5">
+          ${ok >= 16 ? "Отличный результат — сильное аналитическое мышление." : ok >= 12 ? "Хороший уровень. Есть куда расти в логике и числовых рядах." : "Рекомендуем потренировать логические задачи и числовые последовательности."}
+        </div>
+      </div>
+      <button class="btn pri" id="iqAi" style="margin-top:12px;width:100%;padding:12px">🤖 ИИ-анализ результатов</button>`;
+      $("iqAi").onclick = () => { $("gTitle").textContent = "ИИ-анализ"; gAI(box); };
+      return;
+    }
+    $("gInfo").textContent = `${i + 1}/${IQQ.length}`;
+    const q = IQQ[i];
+    box.innerHTML = `<div class="card"><b style="font-size:16px">${q[0]}</b></div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+        ${q[1].map((o, k) => `<button class="btn" data-k="${k}" style="padding:13px;font-size:14px;text-align:left">${o}</button>`).join("")}
+      </div>`;
+  };
+  box.onclick = (e) => {
+    const b = e.target.closest("[data-k]"); if (!b) return;
+    const q = IQQ[i]; cat[q[3]] = cat[q[3]] || [0, 0]; cat[q[3]][1]++;
+    if (+b.dataset.k === q[2]) { ok++; cat[q[3]][0]++; }
+    i++; step();
+  };
+  step();
+}
+
+function analyzeLocal(s) {
+  const names = { ttt: "Крестики-нолики", uno: "UNO", domino: "Домино", durak: "Дурак", tetris: "Тетрис", dice: "Кубики", aim: "Меткость", memory: "Память", snake: "Змейка", react: "Реакция", iq: "IQ-тест", football: "Футбол", race: "Гонки" };
+  const L = [];
+  if (s.iq) L.push(`🧠 IQ ≈ ${s.iq.best} (верно ${s.iq.iqCorrect}, ${s.iq.iqSecs} с, возраст ${s.iq.iqAge || "?"})`);
+  if (s.football) L.push(`⚽ Футбол: рекорд ${s.football.best} голов`);
+  if (s.race) L.push(`🏎 Гонки: рекорд ${s.race.best} м`);
+  if (s.react) L.push(`⚡ Реакция ≈ ${s.react.reactAvg || "?"} мс`);
+  if (!Object.keys(s).length) return "Данных пока нет. Сыграйте в несколько игр.";
+  return L.join("\n") || "Сыграйте больше игр для детального разбора.";
+}
+async function gAI(box) {
+  box.innerHTML = `<div class="card"><b>🤖 ИИ анализирует…</b><div class="muted" style="margin-top:6px">До 15 сек</div></div>`;
+  const s = ls.get("rtk_stats", {});
+  const local = analyzeLocal(s);
+  box.innerHTML = `<div class="card"><b>🤖 Разбор</b><div style="white-space:pre-wrap;line-height:1.5;font-size:13px;margin-top:8px">${esc(local)}</div></div>`;
+}
+
+/* ---------- Магазин + товары с URL ---------- */
+function renderShop() {
+  checkPremium();
+  $("ownerProd").style.display = (isOwner() || isPremium) ? "flex" : "none";
+  const cats = ["Все", ...new Set(products.map((p) => p.category).filter(Boolean))];
+  $("cats").innerHTML = cats.map((c) => `<button class="chip ${c === cat ? "on" : ""}" data-a="cat" data-id="${c}">${esc(c)}</button>`).join("");
+  const list = cat === "Все" ? products : products.filter((p) => p.category === cat);
+  $("products").innerHTML = list.length ? list.map((p) => {
+    const img = (p.images && p.images[0]) || DEF;
+    return `<div class="card" style="cursor:pointer" data-a="pm" data-id="${p.id}">
+      <img src="${img}" style="width:100%;height:180px;object-fit:cover;border-radius:14px" alt="" />
+      <b style="display:block;margin-top:8px">${esc(p.title)}</b>
+      <div class="muted">${esc(p.category || "")}</div>
+      <div class="row" style="justify-content:space-between;margin-top:6px"><b>${fmtPrice(p.price)}</b>
+        <button class="btn pri" data-a="addcart" data-id="${p.id}" onclick="event.stopPropagation()">В корзину</button></div>
+    </div>`;
+  }).join("") : `<div class="empty">Товаров пока нет</div>`;
+}
+function openProduct(id) {
+  const p = products.find((x) => String(x.id) === String(id));
+  if (!p) { location.hash = ""; return; }
+  // Простая SEO-разметка
+  document.title = `${p.title} — runotoks магазин`;
+  const desc = document.querySelector('meta[name="description"]');
+  if (desc) desc.content = `${p.title}. ${p.desc || ""} Цена: ${fmtPrice(p.price)}. Купить на runotoks.`;
+  pmS = { id: p.id, ph: 0, c: (cardSt[p.id] || {}).c || 0 };
+  renderPM();
+  show("pmodal");
+}
+let pmS = { id: null, ph: 0, c: 0 };
+function renderPM() {
+  const p = products.find((x) => String(x.id) === String(pmS.id)); if (!p) return;
+  $("pmBody").innerHTML = `
+    <img src="${p.images[pmS.ph] || p.images[0]}" style="width:100%;max-height:50vh;object-fit:cover;border-radius:16px" alt="${esc(p.title)}" />
+    <div class="row nsb" style="overflow-x:auto;margin:10px 0">${(p.images || []).map((u, i) => `<img data-pmph="${i}" src="${u}" class="av" style="width:56px;height:56px;border-radius:12px;border:2px solid ${i === pmS.ph ? "#fff" : "transparent"}" alt="" />`).join("")}</div>
+    <div class="muted" style="color:#60a5fa">${esc(p.category)}</div>
+    <b style="font-size:22px">${esc(p.title)}</b>
+    <div class="muted" style="margin:6px 0">${esc(p.desc)}</div>
+    <div class="chips">${(p.variants || ["Стандарт"]).map((v, i) => `<span class="chip ${i === pmS.c ? "on" : ""}" data-pmc="${i}">${esc(v)}</span>`).join("")}</div>
+    <div class="row" style="justify-content:space-between;margin-top:14px">
+      <b style="font-size:22px">${fmtPrice(p.price)}</b>
+      <button class="btn pri" id="pmAdd" style="padding:12px 20px">В корзину</button>
+    </div>
+    <div class="muted" style="margin-top:16px;font-size:11px">Ссылка: ${location.origin}${location.pathname}#/product/${p.id}</div>`;
+  $("pmBody").querySelectorAll("[data-pmph]").forEach((e) => (e.onclick = () => { pmS.ph = +e.dataset.pmph; renderPM(); }));
+  $("pmBody").querySelectorAll("[data-pmc]").forEach((e) => (e.onclick = () => { pmS.c = +e.dataset.pmc; renderPM(); }));
+  $("pmAdd").onclick = () => { cardSt[pmS.id] = { c: pmS.c }; A.addcart(pmS.id); };
+}
+$("pmClose").onclick = () => { show("pmodal", false); location.hash = ""; document.title = "runotoks — Лента, магазин, мессенджер и голосовая рулетка"; };
+$("pmShare").onclick = () => {
+  const p = products.find((x) => String(x.id) === String(pmS.id));
+  if (p && navigator.share) navigator.share({ title: p.title, text: p.desc, url: location.href }).catch(() => {});
+  else toast("Ссылка скопирована: " + location.href);
+};
+
+/* ---------- Продажи / объявления ---------- */
+$("btnSell").onclick = () => {
+  if (!me) return openMsgr();
+  const freeLeft = isPremium ? 10 - products.filter((p) => p.authorUid === me.uid).length : 0;
+  if (freeLeft > 0) {
+    $("ownerProd").style.display = "flex";
+    toast(`Premium: осталось ${freeLeft} бесплатных объявлений`);
+    return;
+  }
+  openPay("Выставить объявление",
+    "Выберите тариф:\n• $2 / неделя — простое объявление\n• $5 / месяц — улучшенное (выше в выдаче)\n• $10 / месяц — топ + выделение\n\nИли оформите Premium и выставляйте до 10 объявлений бесплатно.",
+    5,
+    () => { $("ownerProd").style.display = "flex"; }
+  );
+};
+
+/* ---------- Premium преимущества ---------- */
+$("stPremium").onclick = () => {
+  if (isPremium) { toast("Premium уже активен"); return; }
+  openPay("runotoks Premium",
+    "• До 10 объявлений бесплатно\n• Безлимитный поиск музыки в чате\n• Приоритет в рулетке\n• Значок Premium в профиле\n• Больше фильтров в сторис\n• Расширенная статистика игр\n• Отключение рекламы\n• Ранний доступ к новым играм",
+    9.99,
+    () => {
+      ls.set("rtk_premium_exp", Date.now() + 30 * 24 * 3600 * 1000);
+      checkPremium();
+      toast("Premium активирован на 30 дней!");
+    }
+  );
+};
+
+/* ---------- Создание контента ---------- */
+$("dPlus").onclick = () => { createMode = "post"; $("crTabPost").classList.add("pri"); $("crTabStory").classList.remove("pri"); $("crStoryOpts").style.display = "none"; $("crTitle").textContent = "Новая публикация"; show("create"); };
+$("crClose").onclick = () => show("create", false);
+$("crTabPost").onclick = () => { createMode = "post"; $("crTabPost").classList.add("pri"); $("crTabStory").classList.remove("pri"); $("crStoryOpts").style.display = "none"; };
+$("crTabStory").onclick = () => { createMode = "story"; $("crTabStory").classList.add("pri"); $("crTabPost").classList.remove("pri"); $("crStoryOpts").style.display = "flex"; };
+$("crPick").onclick = () => $("crFile").click();
+$("crFile").onchange = async (e) => {
+  const f = e.target.files?.[0]; if (!f) return;
+  const url = await readFile(f);
+  const isVid = f.type.startsWith("video");
+  $("crPrev").innerHTML = isVid ? `<video src="${url}" style="max-width:100%;max-height:100%" controls></video>` : `<img src="${url}" style="max-width:100%;max-height:100%;object-fit:contain" alt="" />`;
+  draft = { mediaData: url, mediaType: isVid ? "video" : "image" };
+};
+$("crAudioBtn").onclick = () => $("crAudio").click();
+$("crAudio").onchange = async (e) => { const f = e.target.files?.[0]; if (f) draft = { ...draft, audioData: await readFile(f) }; };
+$("crPublish").onclick = async () => {
+  if (!me) return openMsgr();
+  if (!draft?.mediaData) { $("crStatus").textContent = "Добавьте фото или видео"; return; }
+  const caption = $("crCaption").value.trim();
+  const item = {
+    id: "x" + Date.now(),
+    authorUid: me.uid,
+    author: prof?.name || "Пользователь",
+    authorName: prof?.name || "Пользователь",
+    authorAvatar: prof?.photoURL || DEF,
+    caption,
+    text: $("crStoryText")?.value || "",
+    mediaData: draft.mediaData,
+    mediaType: draft.mediaType || "image",
+    filter: $("crFilter")?.value || "none",
+    music: $("crMusic")?.value || "",
+    audioData: draft.audioData || "",
+    createdAt: Date.now(),
+    createdAtLabel: new Date().toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }),
+    likes: [], comments: [], views: []
+  };
+  if (createMode === "story") {
+    stories.unshift(item);
+    ls.set("rtk_stories", stories.slice(0, 50));
+    renderStories();
+  } else {
+    posts.unshift(item);
+    savePosts();
+    renderFeed();
+    try { const ref = await addDoc(collection(db, "posts"), { ...item, createdAt: serverTimestamp() }); item.fid = ref.id; savePosts(); } catch (_) {}
+  }
+  show("create", false);
+  draft = null;
+  $("crPrev").innerHTML = `<button type="button" id="crPick" class="plus-btn" style="width:90px;height:90px;font-size:48px">+</button>`;
+  $("crPick").onclick = () => $("crFile").click();
+  $("crCaption").value = "";
+  toast(createMode === "story" ? "Сторис опубликована" : "Пост опубликован");
+};
+
+/* ---------- Плюсики вместо file input ---------- */
+$("pImgsBtn").onclick = () => $("pImgs").click();
+$("edPhotoBtn").onclick = () => $("edPhoto").click();
+$("pImgs").onchange = () => { $("pImgsLabel").textContent = ($("pImgs").files?.length || 0) + " фото"; };
+
+/* ---------- Настройки ---------- */
+$("dProf").onclick = () => { if (!me) return openMsgr(); openProfile(me.uid); };
+function openSettings() { show("settings"); checkPremium(); }
+$("stClose").onclick = () => show("settings", false);
+$("stEditProf").onclick = () => { show("settings", false); show("edit"); };
+$("stArchive").onclick = () => openSetSub("Архив", renderArchiveBody);
+$("stBlocked").onclick = () => openSetSub("Заблокированные", renderBlockedBody);
+$("stCalls").onclick = () => openSetSub("Звонки", renderCallsBody);
+$("stLang").onclick = () => {
+  const langs = [["ru", "Русский"], ["en", "English"], ["uk", "Українська"], ["es", "Español"], ["de", "Deutsch"]];
+  openSetSub("Язык", () => {
+    $("ssBody").innerHTML = langs.map(([c, n]) => `<div class="li" data-lang="${c}"><span class="grow">${n}</span>${ls.get("rtk_lang", "ru") === c ? "✓" : ""}</div>`).join("");
+    $("ssBody").querySelectorAll("[data-lang]").forEach((el) => el.onclick = () => { applyI18n(el.dataset.lang); openSetSub("Язык", () => {}); });
+  });
+};
+$("stLogout").onclick = () => { signOut(auth); show("settings", false); };
+$("ssClose").onclick = () => { show("setSub", false); show("settings"); };
+
+function openSetSub(title, renderFn) {
+  $("ssTitle").textContent = title;
+  show("setSub");
+  renderFn();
+}
+function renderArchiveBody() {
+  const a = ls.get("rtk_archive", []);
+  $("ssBody").innerHTML = a.length ? a.map((x) => `<div class="li" style="cursor:default"><span>${x.kind === "product" ? "🛍" : x.kind === "story" ? "⭕" : "📝"}</span><span class="grow trunc">${esc(x.title)}</span></div>`).join("") : `<div class="empty">Архив пуст</div>`;
+}
+function renderBlockedBody() {
+  $("ssBody").innerHTML = blocked.size ? [...blocked].map((uid) => {
+    const u = findUser(uid) || { name: "User", uid };
+    return `<div class="li"><span class="grow">${esc(u.name)}</span><button class="btn red" data-unb="${uid}">Разблок</button></div>`;
+  }).join("") : `<div class="empty">Нет заблокированных</div>`;
+  $("ssBody").querySelectorAll("[data-unb]").forEach((b) => b.onclick = async () => {
+    await deleteDoc(doc(db, "users", me.uid, "blocked", b.dataset.unb)).catch(() => {});
+    blocked.delete(b.dataset.unb);
+    renderBlockedBody();
+  });
+}
+function renderCallsBody() {
+  const c = ls.get("rtk_calls", []);
+  $("ssBody").innerHTML = c.length ? c.map((x) => `<div class="li" style="cursor:default"><span class="grow" style="color:${x.type === "missed" ? "#f87171" : "#34d399"}">${x.type === "missed" ? "📵" : "📞"} ${esc(x.name)}</span><span class="muted">${esc(x.t)}</span></div>`).join("") : `<div class="empty">Звонков пока нет</div>`;
+}
+
+/* ---------- Профиль ---------- */
+async function openProfile(uid) {
+  const u = findUser(uid) || (me && uid === me.uid ? prof : null) || { uid, name: "Пользователь", username: uid.slice(0, 6), photoURL: DEF };
+  $("pfHandle").textContent = "@" + (u.username || "user");
+  $("pfAva").src = u.photoURL || DEF;
+  $("pfName").textContent = u.name || "Пользователь";
+  $("pfPhone").textContent = u.phone || "";
+  $("pfBio").textContent = u.bio || "";
+  $("pfPosts").textContent = posts.filter((p) => p.authorUid === uid).length;
+  $("pfFers").textContent = uid === me?.uid ? followers.size : "?";
+  $("pfFing").textContent = uid === me?.uid ? following.size : "?";
+  const isMe = me && uid === me.uid;
+  $("pfBtns").innerHTML = isMe
+    ? `<button class="btn pri grow" id="pfEdit">Редактировать</button><button class="btn grow" id="pfSettings">Настройки</button>`
+    : `<button class="btn ${following.has(uid) ? "" : "pri"} grow" id="pfFollow">${following.has(uid) ? "Вы подписаны" : "Подписаться"}</button>
+       <button class="btn grow" id="pfMsg">Сообщение</button>`;
+  if (isMe) {
+    $("pfEdit").onclick = () => { show("prof", false); show("edit"); fillEdit(); };
+    $("pfSettings").onclick = () => { show("prof", false); openSettings(); };
+  } else {
+    $("pfFollow").onclick = () => toggleFollow(uid).then(() => openProfile(uid));
+    $("pfMsg").onclick = () => { show("prof", false); openMsgr(); openChat(u); };
+  }
+  const myPosts = posts.filter((p) => p.authorUid === uid);
+  $("pfGrid").style.display = "grid";
+  $("pfGrid").innerHTML = myPosts.length ? myPosts.map((p) => `<div data-a="post" data-id="${p.id}" style="aspect-ratio:1;background:#0f172a;overflow:hidden;cursor:pointer">${p.mediaData ? (p.mediaType === "video" ? `<video src="${p.mediaData}" style="width:100%;height:100%;object-fit:cover"></video>` : `<img src="${p.mediaData}" style="width:100%;height:100%;object-fit:cover" alt="" />`) : ""}</div>`).join("") : `<div class="empty" style="grid-column:1/-1">Постов нет</div>`;
+  show("prof");
+}
+$("pfClose").onclick = () => show("prof", false);
+
+function fillEdit() {
+  if (!prof) return;
+  $("edName").value = prof.name || "";
+  $("edUser").value = prof.username || "";
+  $("edPhone").value = prof.phone || "";
+  $("edBio").value = prof.bio || "";
+  $("edLang").value = ls.get("rtk_lang", "ru");
+}
+$("edForm").onsubmit = async (e) => {
+  e.preventDefault();
+  if (!me) return;
+  const data = {
+    name: $("edName").value.trim(),
+    username: cleanUser($("edUser").value),
+    phone: $("edPhone").value.trim(),
+    bio: $("edBio").value.trim()
+  };
+  if ($("edPhoto").files?.[0]) data.photoURL = await packImg(await readFile($("edPhoto").files[0]));
+  await updateDoc(doc(db, "users", me.uid), data).catch(() => {});
+  Object.assign(prof, data);
+  applyI18n($("edLang").value);
+  fillMine();
+  $("edStatus").textContent = "Сохранено";
+  setTimeout(() => show("edit", false), 600);
+};
+$("edClose").onclick = () => show("edit", false);
+
+/* ---------- Мессенджер + AI-бот ---------- */
+function openMsgr() { show("msgr"); if (!me) show("auth"); else { show("auth", false); show("app"); } }
+$("chatBtn").onclick = openMsgr;
+$("exitBtn").onclick = () => show("msgr", false);
+$("authBack").onclick = () => show("msgr", false);
+$("gLogin").onclick = () => signInWithPopup(auth, provider).catch(() => signInWithRedirect(auth, provider));
+
+// AI Bot
+$("aiBotBtn").onclick = () => {
+  if (!me) return;
+  const bot = { uid: "ai_runotoks", name: "runotoks AI", username: "runotoks_ai", photoURL: "https://ui-avatars.com/api/?name=AI&background=ff7a00&color=fff&size=128", isBot: true };
+  openChat(bot);
+};
+async function askAI(text) {
+  // Локальный умный ответ + знание сайта
+  const lower = text.toLowerCase();
+  if (/кто ты|что ты|что такое runotoks|о сайте/.test(lower)) {
+    return "Я — официальный AI-бот runotoks. Знаю всё о сайте: лента, сторис, магазин, рулетка, игры, мессенджер, Premium. Могу ответить на любой вопрос по функционалу или просто поболтать.";
+  }
+  if (/премиум|premium|платн/.test(lower)) {
+    return "Premium даёт: до 10 бесплатных объявлений, безлимит музыки, приоритет в рулетке, значок, больше фильтров, статистику игр и отсутствие рекламы. Оформить можно в Настройках → Premium.";
+  }
+  if (/рулетк/.test(lower)) return "В рулетке теперь 3 возрастные группы (до 18 / 18–25 / 25+) и выбор пола. Можно выбрать чат или голосовой режим.";
+  if (/игр/.test(lower)) return "Игры: крестики-нолики, UNO, домино, дурак, тетрис, змейка, память, меткость, реакция, кубики, футбол, гонки и полноценный IQ-тест. Рекорды сохраняются.";
+  if (/музык|песн|трек/.test(lower)) {
+    if (!checkPremium()) {
+      if (musicDownloads.day !== new Date().toDateString()) { musicDownloads = { day: new Date().toDateString(), count: 0 }; }
+      if (musicDownloads.count >= 10) return "Лимит 10 загрузок музыки в день для бесплатных аккаунтов исчерпан. Оформите Premium для безлимита.";
+      musicDownloads.count++;
+      ls.set("rtk_music_dl", musicDownloads);
+    }
+    return "🎵 Нашёл для тебя: «Phonk Drift — Night Bass», «Deep Chill — Midnight Walk», «Synthwave — Neon Nights». (В реальной версии здесь будет поиск и ссылка на скачивание)";
+  }
+  if (/товар|магазин|купить|продать/.test(lower)) return "В магазине можно выставлять объявления ($2/неделя, $5/мес, $10/мес). Premium-пользователи — до 10 объявлений бесплатно. У каждого товара есть своя ссылка #/product/ID.";
+  // fallback
+  return "Понял тебя. Я знаю всё о runotoks: лента, сторис (как в Instagram), магазин с отдельными страницами товаров, мессенджер, голосовая рулетка с фильтрами возраста и пола, игры (включая футбол и гонки), IQ-тест и Premium. Задай более конкретный вопрос!";
+}
+
+/* ---------- Рулетка (возраст + пол) ---------- */
+let rMyAge = "18-25", rPeerAge = "any", rMyGender = "any", rPeerGender = "any";
+$("rMyAge").onclick = (e) => { const c = e.target.closest("[data-age]"); if (!c) return; rMyAge = c.dataset.age; [...$("rMyAge").children].forEach((x) => x.classList.toggle("on", x === c)); };
+$("rPeerAge").onclick = (e) => { const c = e.target.closest("[data-age]"); if (!c) return; rPeerAge = c.dataset.age; [...$("rPeerAge").children].forEach((x) => x.classList.toggle("on", x === c)); };
+$("rMyGender").onclick = (e) => { const c = e.target.closest("[data-g]"); if (!c) return; rMyGender = c.dataset.g; [...$("rMyGender").children].forEach((x) => x.classList.toggle("on", x === c)); };
+$("rPeerGender").onclick = (e) => { const c = e.target.closest("[data-g]"); if (!c) return; rPeerGender = c.dataset.g; [...$("rPeerGender").children].forEach((x) => x.classList.toggle("on", x === c)); };
+
+$("rFind").onclick = () => {
+  if (!me) return openMsgr();
+  $("rSetup").style.display = "none";
+  $("rSearch").style.display = "block";
+  // демо-поиск
+  setTimeout(() => {
+    $("rSearch").style.display = "none";
+    $("rRoom").style.display = "flex";
+    $("rPeer").innerHTML = `<span class="ring"><img class="av" width="42" height="42" src="${DEF}" /></span><div class="grow"><b>Собеседник</b><div class="muted">${rPeerAge} • ${rPeerGender}</div></div>`;
+  }, 1500);
+};
+$("rCancel").onclick = () => { $("rSearch").style.display = "none"; $("rSetup").style.display = "flex"; };
+$("rStop").onclick = () => { $("rRoom").style.display = "none"; $("rSetup").style.display = "flex"; };
+$("rBotBtn").onclick = () => { $("rSearch").style.display = "none"; $("rRoom").style.display = "flex"; $("rPeer").innerHTML = `<b>🤖 Бот</b>`; };
+
+/* ---------- Вспомогательные ---------- */
+function toArchive(kind, it) {
+  if (!it) return;
+  const a = ls.get("rtk_archive", []);
+  a.unshift({ kind, title: it.caption || it.title || it.authorName || "Архив", mediaType: it.mediaType || "image", mediaData: (it.mediaData || "").slice(0, 100000), filter: it.filter || "none" });
+  ls.set("rtk_archive", a.slice(0, 40));
+}
+function toast(text, fn) {
+  const el = document.createElement("button"); el.className = "toast"; el.textContent = text; el.onclick = () => { el.remove(); fn && fn(); };
+  $("toasts").appendChild(el); setTimeout(() => el.remove(), 5000);
+}
+function fillMine() {
+  if (!prof) return;
+  $("dAva").src = prof.photoURL || DEF;
+  $("myAva").src = prof.photoURL || DEF;
+}
+function renderCart() {
+  $("cartCount").textContent = cart.reduce((a, c) => a + c.qty, 0);
+  $("cartItems").innerHTML = cart.length ? cart.map((c) => `<div class="li"><img class="av" width="40" height="40" src="${c.image || DEF}" /><div class="grow trunc">${esc(c.title)} ×${c.qty}</div><b>${fmtPrice(c.price * c.qty)}</b></div>`).join("") : `<div class="empty">Пусто</div>`;
+  $("cartTotal").textContent = fmtPrice(cart.reduce((a, c) => a + c.price * c.qty, 0));
+}
+$("cartBtn").onclick = () => show("cart");
+$("cartClose").onclick = () => show("cart", false);
+
+function openPostView(id) {
+  const p = posts.find((x) => x.id === id); if (!p) return;
+  $("pvAuthor").innerHTML = `<b class="g">${esc(p.author)}</b>`;
+  $("pvMedia").innerHTML = p.mediaType === "video" ? `<video src="${p.mediaData}" controls style="max-width:100%;max-height:70vh"></video>` : p.mediaData ? `<img src="${p.mediaData}" style="max-width:100%;max-height:70vh" alt="" />` : "";
+  $("pvBody").innerHTML = `${p.caption ? `<div>${esc(p.caption)}</div>` : ""}
+    <div class="row"><button class="btn act" data-a="like" data-id="${p.id}">❤️ ${(p.likes || []).length}</button>
+    <button class="btn act" data-a="comments" data-id="${p.id}">💬 ${(p.comments || []).length}</button></div>`;
+  show("pview");
+}
+$("pvClose").onclick = () => show("pview", false);
+
+let csId = null;
+function renderSheet() {
+  const p = posts.find((x) => x.id === csId); if (!p) return;
+  $("csList").innerHTML = (p.comments || []).map((c) => `<div class="cmt"><b style="color:#93c5fd">${esc(c.authorName)}</b><div>${esc(c.text)}</div></div>`).join("") || `<div class="empty">Нет комментариев</div>`;
+}
+$("csClose").onclick = () => show("csheet", false);
+
+function shareTo(txt) {
+  if (needAuth()) return;
+  $("shPrev").textContent = txt;
+  $("shList").innerHTML = users.filter((u) => u.uid !== me.uid).slice(0, 20).map((u) => `<div class="li" data-su="${u.uid}"><img class="av" width="38" height="38" src="${u.photoURL || DEF}" /><span class="grow trunc">${esc(u.name)}</span><button class="btn pri">➤</button></div>`).join("") || `<div class="empty">Нет пользователей</div>`;
+  show("pshare");
+}
+$("shClose").onclick = () => show("pshare", false);
+
+async function toggleFollow(uid) {
+  if (!me || uid === me.uid) return;
+  const ref = doc(db, "users", me.uid, "following", uid);
+  if (following.has(uid)) { await deleteDoc(ref).catch(() => {}); following.delete(uid); }
+  else { await setDoc(ref, { at: Date.now() }).catch(() => {}); following.add(uid); }
+}
+
+function openChat(u) {
+  peer = u;
+  activeChat = u.isBot ? "ai_bot" : (u.isGroup ? u.chatId : pairId(me.uid, u.uid));
+  $("peerBox").innerHTML = `<img class="av" width="32" height="32" src="${u.photoURL || DEF}" /><b class="trunc">${esc(u.name)}</b>`;
+  $("composer").style.display = "block";
+  $("callBtn").style.display = u.isBot ? "none" : "inline-block";
+  document.getElementById("chatsView").classList.add("chatting");
+  $("msgs").innerHTML = "";
+  if (u.isBot) {
+    $("msgs").innerHTML = `<div class="bub" style="background:#1e293b;align-self:flex-start">Привет! Я AI-бот runotoks. Спроси что угодно о сайте или просто поговори со мной.</div>`;
+  }
+}
+$("msgForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const txt = $("msgInput").value.trim(); if (!txt) return;
+  $("msgInput").value = "";
+  const bub = document.createElement("div");
+  bub.className = "bub";
+  bub.style.cssText = "background:#2563eb;align-self:flex-end";
+  bub.textContent = txt;
+  $("msgs").appendChild(bub);
+  $("msgs").scrollTop = 99999;
+  if (peer?.isBot) {
+    const reply = await askAI(txt);
+    const rb = document.createElement("div");
+    rb.className = "bub";
+    rb.style.cssText = "background:#1e293b;align-self:flex-start";
+    rb.textContent = reply;
+    $("msgs").appendChild(rb);
+    $("msgs").scrollTop = 99999;
+  }
+};
+$("backBtn").onclick = () => { document.getElementById("chatsView").classList.remove("chatting"); activeChat = null; };
+
+/* ---------- Auth ---------- */
+async function ensureProfile(u) {
+  const ref = doc(db, "users", u.uid), s = await getDoc(ref);
+  if (!s.exists()) {
+    const p = { uid: u.uid, email: u.email || "", name: u.displayName || "Пользователь", username: cleanUser((u.email || "").split("@")[0]) || "user_" + u.uid.slice(0, 6), phone: "", bio: "", photoURL: u.photoURL || DEF, lastSeen: Date.now() };
+    await setDoc(ref, p); return p;
+  }
+  await updateDoc(ref, { lastSeen: Date.now() }).catch(() => {});
+  return { uid: u.uid, ...s.data() };
+}
+function subscribeAll(uid) {
+  onSnapshot(collection(db, "users"), (s) => { users = s.docs.map((d) => ({ uid: d.id, ...d.data() })); });
+  onSnapshot(collection(db, "users", uid, "blocked"), (s) => { blocked = new Set(s.docs.map((d) => d.id)); });
+  onSnapshot(collection(db, "users", uid, "followers"), (s) => { followers = new Set(s.docs.map((d) => d.id)); });
+  onSnapshot(collection(db, "users", uid, "following"), (s) => { following = new Set(s.docs.map((d) => d.id)); renderFeed(); renderStories(); });
+}
+onAuthStateChanged(auth, async (u) => {
+  me = u;
+  if (!u) { show("auth"); show("app", false); prof = null; renderFeed(); renderShop(); return; }
+  show("auth", false); show("app");
+  prof = await ensureProfile(u);
+  fillMine();
+  subscribeAll(u.uid);
+  checkPremium();
+});
+
+/* ---------- Товары: добавление ---------- */
+$("pAdd").onclick = async () => {
+  if (!me) return;
+  const title = $("pTitle").value.trim(); if (!title) return;
+  const files = [...($("pImgs").files || [])];
+  const images = [];
+  for (const f of files.slice(0, 5)) images.push(await packImg(await readFile(f)));
+  const p = {
+    id: "p" + Date.now(),
+    title,
+    category: $("pCat").value.trim() || "Разное",
+    price: +$("pPrice").value || 0,
+    variants: ($("pColors").value || "Стандарт").split(",").map((s) => s.trim()).filter(Boolean),
+    desc: $("pDesc").value.trim(),
+    images: images.length ? images : [DEF],
+    authorUid: me.uid,
+    createdAt: Date.now()
+  };
+  products.unshift(p);
+  ls.set("rtk_products", products);
+  renderShop();
+  $("pStatus").textContent = "Товар добавлен. Ссылка: #/product/" + p.id;
+  $("pTitle").value = $("pCat").value = $("pPrice").value = $("pColors").value = $("pDesc").value = "";
+  $("pImgs").value = "";
+  $("pImgsLabel").textContent = "Фото";
+};
+
+/* ---------- Tabs мессенджера ---------- */
+$("tabChats").onclick = () => { $("chatsView").style.display = "flex"; $("gamesView").style.display = "none"; $("roulView").style.display = "none"; $("tabChats").classList.add("pri"); $("tabGames").classList.remove("pri"); $("tabRoul").classList.remove("pri"); };
+$("tabGames").onclick = () => { $("chatsView").style.display = "none"; $("gamesView").style.display = "block"; $("roulView").style.display = "none"; $("tabGames").classList.add("pri"); $("tabChats").classList.remove("pri"); $("tabRoul").classList.remove("pri"); renderGames(); };
+$("tabRoul").onclick = () => { $("chatsView").style.display = "none"; $("gamesView").style.display = "none"; $("roulView").style.display = "block"; $("tabRoul").classList.add("pri"); $("tabChats").classList.remove("pri"); $("tabGames").classList.remove("pri"); };
+
+/* ---------- Init ---------- */
+applyI18n(ls.get("rtk_lang", "ru"));
+renderStories();
+renderFeed();
+renderCart();
+renderGames();
+setPage("feed");
+handleHash();
+try { window.__rtkLoaded = true; } catch(e) {}
+console.log("runotoks ready");
+</script>
+</body>
+</html>
